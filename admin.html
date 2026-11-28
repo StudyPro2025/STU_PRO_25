@@ -1150,6 +1150,9 @@ body.sb-open{ overflow:hidden; }
             <a href="#" class="nav-item" data-page="coins">
                 <span class="nav-icon">🪙</span> العملات والمكافآت
             </a>
+            <a href="#" class="nav-item" data-page="wheel">
+                <span class="nav-icon">🎡</span> عجلة الحظ
+            </a>
             <a href="#" class="nav-item" data-page="promocodes">
                 <span class="nav-icon">🎫</span> البروموكود
                 <span class="nav-count" id="nav-count-promocodes">0</span>
@@ -1470,6 +1473,41 @@ body.sb-open{ overflow:hidden; }
                         <tbody id="tx-tbody"></tbody>
                     </table>
                 </div></div>
+            </section>
+
+            <!-- ============ Lucky wheel ============ -->
+            <section id="page-wheel" class="page">
+                <div class="page-header">
+                    <div>
+                        <div class="page-eyebrow">LUCKY WHEEL</div>
+                        <h1>عجلة الحظ</h1>
+                        <p>حدّد وزن كل خانة. احتمال الخانة = وزنها ÷ مجموع أوزان العجلة. الوزن 0 معناه إن الخانة بتتشال من العجلة.</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <button class="btn btn-ghost" type="button" onclick="resetWheelCfg()">↺ الأوزان الافتراضية</button>
+                        <button class="btn btn-primary" type="button" id="wheel-save-btn" onclick="saveWheelCfg()">💾 حفظ الأوزان</button>
+                    </div>
+                </div>
+                <h3 style="margin:6px 0 10px;">🎡 العجلة الأولى <small style="font-weight:600;color:var(--ink-500)">(كل 24 ساعة)</small></h3>
+                <div class="table-card"><div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>الخانة</th><th>الوزن</th><th>الاحتمال</th></tr></thead>
+                        <tbody id="wheel-w1-body"></tbody>
+                        <tfoot><tr><td colspan="3" style="font-weight:700;color:var(--ink-700)">مجموع الأوزان: <span id="wheel-w1-total">0</span></td></tr></tfoot>
+                    </table>
+                </div></div>
+                <h3 style="margin:26px 0 10px;">🎁 عجلة المفاجآت <small style="font-weight:600;color:var(--ink-500)">(بتفتح لو جت خانة المفاجأة)</small></h3>
+                <div class="table-card"><div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>الخانة</th><th>الوزن</th><th>الاحتمال</th></tr></thead>
+                        <tbody id="wheel-w2-body"></tbody>
+                        <tfoot><tr><td colspan="3" style="font-weight:700;color:var(--ink-700)">مجموع الأوزان: <span id="wheel-w2-total">0</span></td></tr></tfoot>
+                    </table>
+                </div></div>
+                <p style="margin-top:16px;font-size:12.5px;color:var(--ink-500);line-height:1.9;">
+                    💡 الأوزان بتتحفظ في <code>appConfig/wheel</code> وبتتطبق على الطالب في أول مرة يفتح فيها العجلة بعد الحفظ.<br>
+                    لو الحفظ طلّع خطأ صلاحيات، ضيف في قواعد Firestore: <code dir="ltr">match /appConfig/{id} { allow read: if true; allow write: if request.auth != null; }</code> (خلّي شرط الكتابة زي اللي عندك على <code>rewards</code>).
+                </p>
             </section>
 
             <!-- ============ Promocodes ============ -->
@@ -2273,6 +2311,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
         if (page === 'students') refreshStudents();
         if (page === 'referrals') refreshReferrals();
         if (page === 'coins') refreshCoins();
+        if (page === 'wheel') loadWheelCfg();
         if (page === 'trash') refreshTrash();
         if (page === 'notifications') refreshNotifications();
     });
@@ -4845,6 +4884,90 @@ if (isAdminAuthed()) {
     showAdminApp();
 } else {
     showLoginScreen();
+}
+
+// =============================================================
+// Lucky wheel: أوزان العجلة (بتتحفظ في appConfig/wheel والطالب بيقراها)
+// =============================================================
+const WHEEL_DEFAULTS = {
+    w1: [
+        { k: 'c20',  label: '20 Coins',            color: '#10B981', w: 30 },
+        { k: 'c35',  label: '35 Coins',            color: '#F59E0B', w: 25 },
+        { k: 'c65',  label: '65 Coins',            color: '#3B82F6', w: 10 },
+        { k: 'luck', label: 'حظ أوفر المرة الجاية', color: '#64748B', w: 25 },
+        { k: 'gift', label: 'مفاجأة 🎁 (تفتح عجلة المفاجآت)', color: '#EC4899', w: 10 }
+    ],
+    w2: [
+        { k: 'x2',   label: '×2 ضعف الكوينز',      color: '#8B5CF6', w: 30 },
+        { k: 'disc', label: 'كود خصم على أي خدمة',  color: '#10B981', w: 30 },
+        { k: 'c150', label: '150 Coins',           color: '#F59E0B', w: 25 },
+        { k: 'c250', label: '250 Coins',           color: '#EF4444', w: 15 }
+    ]
+};
+let wheelCfg = null;
+function wheelGroups() { return ['w1', 'w2']; }
+function wheelDefaultsCfg() {
+    const c = {};
+    wheelGroups().forEach(g => { c[g] = {}; WHEEL_DEFAULTS[g].forEach(s => { c[g][s.k] = s.w; }); });
+    return c;
+}
+async function loadWheelCfg() {
+    let saved = {};
+    try {
+        const d = await db.collection('appConfig').doc('wheel').get();
+        if (d.exists) saved = d.data() || {};
+    } catch (e) { console.error(e); showToast('مقدرتش أقرا إعدادات العجلة (راجع صلاحيات appConfig)', 'error'); }
+    const cfg = wheelDefaultsCfg();
+    wheelGroups().forEach(g => WHEEL_DEFAULTS[g].forEach(s => {
+        const v = saved[g] && saved[g][s.k];
+        if (v != null && isFinite(Number(v)) && Number(v) >= 0) cfg[g][s.k] = Number(v);
+    }));
+    wheelCfg = cfg;
+    renderWheelCfg();
+}
+function renderWheelCfg() {
+    if (!wheelCfg) wheelCfg = wheelDefaultsCfg();
+    wheelGroups().forEach(g => {
+        const body = document.getElementById('wheel-' + g + '-body'); if (!body) return;
+        body.innerHTML = WHEEL_DEFAULTS[g].map(s => `<tr>
+            <td data-l="الخانة"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${s.color};margin-inline-end:8px;vertical-align:middle"></span><b>${escapeHtml(s.label)}</b></td>
+            <td data-l="الوزن"><input type="number" min="0" step="any" inputmode="decimal" value="${wheelCfg[g][s.k]}" style="width:110px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;background:var(--surface);color:var(--ink-900)" oninput="wheelWChange('${g}','${s.k}',this.value)"></td>
+            <td data-l="الاحتمال"><b id="wp-${g}-${s.k}">—</b></td>
+        </tr>`).join('');
+        updateWheelPct(g);
+    });
+}
+function updateWheelPct(g) {
+    const total = WHEEL_DEFAULTS[g].reduce((a, s) => a + (wheelCfg[g][s.k] || 0), 0);
+    setText('wheel-' + g + '-total', +total.toFixed(4));
+    WHEEL_DEFAULTS[g].forEach(s => {
+        const w = wheelCfg[g][s.k] || 0;
+        setText('wp-' + g + '-' + s.k, total > 0 ? (w / total * 100).toFixed(1) + '%' : '—');
+    });
+}
+function wheelWChange(g, k, v) {
+    const n = parseFloat(v);
+    wheelCfg[g][k] = isFinite(n) && n >= 0 ? n : 0;
+    updateWheelPct(g);
+}
+function resetWheelCfg() {
+    if (!confirm('ترجّع الأوزان للقيم الافتراضية؟ (مش هتتحفظ غير لما تدوس حفظ)')) return;
+    wheelCfg = wheelDefaultsCfg(); renderWheelCfg();
+}
+async function saveWheelCfg() {
+    if (!wheelCfg) return;
+    for (const g of wheelGroups()) {
+        const pos = WHEEL_DEFAULTS[g].filter(s => (wheelCfg[g][s.k] || 0) > 0).length;
+        if (pos < 2) { showToast((g === 'w1' ? 'العجلة الأولى' : 'عجلة المفاجآت') + ' لازم يبقى فيها خانتين على الأقل وزنهم أكبر من 0', 'error'); return; }
+    }
+    const btn = document.getElementById('wheel-save-btn'); if (btn) btn.disabled = true;
+    try {
+        await db.collection('appConfig').doc('wheel').set({ w1: wheelCfg.w1, w2: wheelCfg.w2, updated: new Date().toISOString() });
+        showToast('تم حفظ أوزان العجلة', 'success');
+    } catch (e) {
+        console.error(e);
+        showToast('فشل الحفظ — غالبًا محتاج تضيف قاعدة appConfig في Firestore (تحت الجدول)', 'error');
+    } finally { if (btn) btn.disabled = false; }
 }
 </script>
 
