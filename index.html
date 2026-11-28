@@ -1037,6 +1037,7 @@
     .wh-res button{ margin-top:10px; border:none; border-radius:12px; padding:11px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; background:var(--teal-500); color:#06231f; }
     .wh-timer{ font-family:var(--font-mono); font-size:22px; font-weight:800; color:var(--ink-900); direction:ltr; }
     .wh-tag{ display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; margin-bottom:8px; }
+    .wl-hero .bal small.wl-egp{ font-size:12px; font-weight:700; color:#d1fae5; opacity:.95; margin-inline-start:4px; font-family:inherit; }
     .wh-disc{ transition:none !important; will-change:transform; }
     .wh-pointer{ transform-origin:50% 0; }
     .wh-mute{ position:absolute; top:12px; inset-inline-end:12px; width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--paper); color:var(--ink-700); cursor:pointer; font-size:14px; padding:0; }
@@ -1088,7 +1089,7 @@
 <div class="ig-overlay" id="install-gate" role="dialog" aria-modal="true" aria-labelledby="ig-title">
     <div class="ig-card">
         <img class="ig-icon" src="icons/icon-192.png" alt="StudyPro">
-        <div class="ig-reward" id="ig-reward">🎁 <span>نزّل التطبيق وفعّل الإشعارات واكسب <b>50 Coins</b> هدية</span></div>
+        <div class="ig-reward" id="ig-reward">🎁 <span>فعّل الإشعارات واكسب <b>50 Coins</b> هدية</span></div>
         <h2 id="ig-title">لازم تنزّل التطبيق الأول</h2>
         <p id="ig-text">عشان تكمّل وتستخدم StudyPro، نزّل التطبيق على موبايلك. بياخد ثواني ومش بيحتل مساحة.</p>
         <ul class="ig-check" id="ig-check"><li id="igc-install"><i></i>تنزيل التطبيق</li><li id="igc-notif"><i></i>تفعيل الإشعارات</li></ul>
@@ -1096,7 +1097,7 @@
         <button type="button" class="ig-btn" id="ig-btn" onclick="gateInstallClick()">⬇️ نزّل التطبيق</button>
         <button type="button" class="ig-btn alt" id="ig-recheck" style="display:none;" onclick="gateRecheck()">🔄 فعّلتها، تحقّق تاني</button>
         <button type="button" class="ig-btn alt" id="ig-copy" style="display:none;" onclick="gateCopyLink()">📋 انسخ الرابط</button>
-        <button type="button" class="ig-btn alt" onclick="gateLogout()">تسجيل الخروج</button>
+        <button type="button" class="ig-btn alt" id="ig-logout" onclick="gateLogout()">تسجيل الخروج</button>
         <div class="ig-note" id="ig-note"></div>
     </div>
 </div>
@@ -1664,6 +1665,9 @@
     function gateInstalledBefore(){ try{ return localStorage.getItem(INSTALLED_KEY) === '1'; }catch(e){ return false; } }
     // ===== مكافأة تنزيل التطبيق + تفعيل الإشعارات =====
     const APP_REWARD = 50;            // عدد العملات
+    window.COINS_PER_EGP = 5;         // كل 5 Coins = 1 جنيه مصري
+    window.spEgp = (n) => { const v = (Number(n) || 0) / window.COINS_PER_EGP; return v.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+    window.spUpdateEgp = (n) => { const el = document.getElementById('wl-egp'); if (el) el.textContent = '= ' + window.spEgp(n) + ' جنيه مصري'; };
     const REQUIRE_NOTIF = true;       // خليها false لو عايز الإشعارات اختيارية
     let gateCelebrate = 0, rewardBusy = false, appSyncedFor = null;
     const rewardKey = () => 'studypro_app_reward_' + (currentStudent ? currentStudent.id : '');
@@ -1671,11 +1675,10 @@
     function appNeedsNotif(){ return REQUIRE_NOTIF && pushReady() && Notification.permission !== 'granted'; }
     function appPlatform(){ const ua = navigator.userAgent || ''; return /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : 'Desktop'; }
     function gateShouldShow(){
-        if (!currentStudent) return false;
-        if (gateCelebrate) return true;
+        if (gateCelebrate && currentStudent) return true;
         if (!(FORCE_GATE || isMobileDevice())) return false;
-        if (!isStandaloneMode()) return true;                  // لسه في المتصفح → لازم ينزّل التطبيق
-        return appNeedsNotif();                                // شغّال كتطبيق → لازم يفعّل الإشعارات
+        if (!isStandaloneMode()) return true;                  // أي حد يفتح اللينك من المتصفح → زرار تنزيل التطبيق بس
+        return !!currentStudent && appNeedsNotif();            // شغّال كتطبيق ومسجّل دخول → مربع إجباري للإشعارات
     }
     function gateSteps(list){
         const box = document.getElementById('ig-steps'), ol = document.getElementById('ig-steps-list');
@@ -1697,8 +1700,9 @@
               rw = document.getElementById('ig-reward'), ck = document.getElementById('ig-check');
         copy.style.display = 'none'; rc.style.display = 'none'; gateSteps(null); note.textContent = '';
         const standalone = isStandaloneMode(), claimed = rewardClaimed();
-        rw.style.display = claimed ? 'none' : '';
-        ck.style.display = claimed ? 'none' : '';
+        rw.style.display = (standalone && !claimed) ? '' : 'none';   // مكافأة الـ 50 بتظهر جوه التطبيق بس
+        ck.style.display = 'none';
+        const lo = document.getElementById('ig-logout'); if (lo) lo.style.display = currentStudent ? '' : 'none';
         setCheck('igc-install', standalone || gateInstalledBefore());
         setCheck('igc-notif', pushReady() && Notification.permission === 'granted');
         btn.style.display = '';
@@ -1725,10 +1729,10 @@
         }
         // الخطوة 1: تنزيل التطبيق
         btn.onclick = gateInstallClick;
-        const bonus = claimed ? '' : ' وفعّل الإشعارات واكسب ' + APP_REWARD + ' Coins';
+        const bonus = '';
         if (gateInstalledBefore()){
             title.textContent = 'التطبيق متنزّل عندك ✅';
-            txt.innerHTML = '<span class="ig-ok">افتح StudyPro من أيقونته على الشاشة الرئيسية</span>' + (claimed ? ' وكمّل منه.' : ' وفعّل الإشعارات هناك واستلم ' + APP_REWARD + ' Coins.') + ' الموقع من المتصفح مش متاح بعد التنزيل.';
+            txt.innerHTML = '<span class="ig-ok">افتح StudyPro من أيقونته على الشاشة الرئيسية</span> وكمّل منه. الموقع من المتصفح مش متاح بعد التنزيل.';
             btn.style.display = 'none';
             return;
         }
@@ -1742,7 +1746,7 @@
         if (isIOS){
             btn.textContent = 'إزاي أنزّل التطبيق؟';
             gateSteps(['دوس على زرار المشاركة ⬆️ اللي تحت في Safari', 'اسحب لتحت وادوس \"إضافة إلى الشاشة الرئيسية\"', 'دوس \"إضافة\"، وبعدين افتح التطبيق من الشاشة الرئيسية']);
-            note.textContent = 'مهم: بعد ما تفتح التطبيق هتسجّل دخولك مرة واحدة تاني، وبعدها فعّل الإشعارات.';
+            note.textContent = 'مهم: بعد ما تفتح التطبيق من الشاشة الرئيسية هتسجّل دخولك مرة واحدة تاني.';
         } else {
             btn.textContent = '⬇️ نزّل التطبيق';
         }
@@ -1757,15 +1761,16 @@
         await gateAfterGranted(true);
     }
     async function gateAfterGranted(manual){
-        try{
-            const ok = await registerStudentPush(); pushRegisteredThisSession = true;
-            if (!ok) throw new Error('no token');
-            markNotifEnabled();
-            await claimAppReward();
-        }catch(e){
-            console.warn('gate push', e);
-            const note = document.getElementById('ig-note'); if (note && manual) note.textContent = 'مقدرناش نفعّل الإشعارات، اتأكد إن النت شغال وجرّب تاني.';
-            return;
+        // الإذن اتدّى → نسجّل التوكن (بإعادة محاولة تلقائية) من غير ما نوقّف الطالب لو النت/الخدمة بطيئة
+        let ok = false;
+        try{ ok = await registerStudentPush(); pushRegisteredThisSession = !!ok; }
+        catch(e){ console.warn('gate push', e); }
+        if (!ok) setTimeout(() => { registerStudentPush().then((o) => { pushRegisteredThisSession = !!o; }).catch(() => {}); }, 15000);
+        markNotifEnabled();
+        const r = await claimAppReward();
+        if (r === 'err'){
+            const note = document.getElementById('ig-note'); if (note && manual) note.textContent = 'الإشعارات اتفعّلت، بس مقدرناش نضيف الـ ' + APP_REWARD + ' Coins دلوقتي. هنحاول تاني أول ما تفتح التطبيق.';
+            showToast('هنضيف الكوينز أول ما الاتصال يستقر', 4500);
         }
         renderGate();
     }
@@ -1810,7 +1815,7 @@
     async function claimAppReward(){
         if (rewardBusy || !currentStudent || !isStandaloneMode() || rewardClaimed()) return;
         if (!pushReady() || Notification.permission !== 'granted') return;
-        rewardBusy = true;
+        rewardBusy = true; let result;
         try{
             const FV = firebase.firestore.FieldValue, iso = () => new Date().toISOString();
             const id = currentStudent.id, name = currentStudent.name || '', digits = String(currentStudent.phone || '').replace(/\D/g, '').slice(-10);
@@ -1831,14 +1836,16 @@
                     reason: 'مكافأة تنزيل التطبيق وتفعيل الإشعارات', balanceAfter: bal, created: now, seen: true });
                 return { r: 'ok', bal: bal };
             });
+            result = res.r;
             if (res.r === 'ok' || res.r === 'done'){ try{ localStorage.setItem(rewardKey(), '1'); }catch(e){} }
             if (res.r === 'ok'){
-                document.querySelectorAll('.wc-bal').forEach((el) => el.textContent = res.bal);
+                document.querySelectorAll('.wc-bal').forEach((el) => el.textContent = res.bal); window.spUpdateEgp(res.bal);
                 gateCelebrate = APP_REWARD; renderGate();
                 setTimeout(() => { gateCelebrate = 0; renderGate(); showToast('🪙 اتضاف ' + APP_REWARD + ' Coins لرصيدك', 4500); }, 3200);
             }
-        }catch(e){ console.warn('claimAppReward', e); }
+        }catch(e){ console.warn('claimAppReward', e); result = 'err'; }
         finally{ rewardBusy = false; }
+        return result;
     }
     async function gateInstallClick(){
         if (deferredInstallPrompt){
@@ -1865,6 +1872,7 @@
         try{ markAppInstalled('browser'); }catch(e){}
         try{ renderGate(); }catch(e){}
     });
+    window.addEventListener('load', () => { try{ renderGate(); }catch(e){} });
     try{ window.matchMedia('(display-mode: standalone)').addEventListener('change', () => { renderGate(); try{ onStudentContext(); }catch(e){} }); }catch(e){}
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
         window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
@@ -1887,7 +1895,7 @@
     function loadScriptOnce(src){
         return new Promise((res, rej) => {
             if (document.querySelector('script[src="' + src + '"]')) return res();
-            const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+            const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => { try{ sc.remove(); }catch(e){} rej(new Error('script load failed')); }; document.head.appendChild(sc);
         });
     }
     function notifSeenList(){ try{ return JSON.parse(localStorage.getItem(NOTIF_SEEN_KEY) || 'null'); }catch(e){ return null; } }
@@ -1947,20 +1955,51 @@
     }
     function closeNotifPanel(){ document.getElementById('notif-panel').classList.remove('show'); npUnreadIds = []; }
 
+    function waitForAuthUser(ms){
+        if (auth.currentUser) return Promise.resolve(auth.currentUser);
+        return new Promise((resolve) => {
+            let done = false, un = null;
+            const fin = (u) => { if (done) return; done = true; clearTimeout(tm); try{ un && un(); }catch(e){} resolve(u || auth.currentUser); };
+            const tm = setTimeout(() => fin(null), ms);
+            un = auth.onAuthStateChanged((u) => { if (u) fin(u); });
+        });
+    }
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    async function getPushToken(){
+        let last = null;
+        for (let i = 0; i < 4; i++){
+            try{
+                await loadScriptOnce('https://www.gstatic.com/firebasejs/12.16.0/firebase-messaging-compat.js');
+                await navigator.serviceWorker.register('sw.js');
+                const reg = await navigator.serviceWorker.ready;
+                const t = await firebase.messaging().getToken({ vapidKey: PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
+                if (t) return t;
+            }catch(e){ last = e; console.warn('getToken attempt ' + (i + 1), e && (e.code || e.message || e)); }
+            await sleep(1500 * (i + 1));
+        }
+        if (last) throw last;
+        return null;
+    }
     async function registerStudentPush(){
-        if (!pushReady() || !currentStudent || Notification.permission !== 'granted' || !auth.currentUser) return false;
-        await loadScriptOnce('https://www.gstatic.com/firebasejs/12.16.0/firebase-messaging-compat.js');
-        await navigator.serviceWorker.register('sw.js');
-        const reg = await navigator.serviceWorker.ready;
-        const token = await firebase.messaging().getToken({ vapidKey: PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
+        if (!pushReady() || !currentStudent || Notification.permission !== 'granted') return false;
+        const user = await waitForAuthUser(10000);                 // بعد فتح التطبيق الجلسة بتتأخر ثواني
+        if (!user) return false;
+        const token = await getPushToken();
         if (!token) return false;
-        await db.collection('pushTokens').doc(token).set({
-            role: 'student', studentId: currentStudent.id, phone: currentStudent.phone || '',
-            createdAt: new Date().toISOString(), ua: (navigator.userAgent || '').slice(0, 120)
-        }, { merge: true });
+        for (let i = 0; i < 3; i++){
+            try{
+                await db.collection('pushTokens').doc(token).set({
+                    role: 'student', studentId: currentStudent.id, phone: currentStudent.phone || '',
+                    createdAt: new Date().toISOString(), ua: (navigator.userAgent || '').slice(0, 120)
+                }, { merge: true });
+                break;
+            }catch(e){ if (i === 2) throw e; await sleep(1200); }
+        }
         try{ localStorage.setItem(PUSH_TOKEN_KEY, token); }catch(e){}
-        const idt = await auth.currentUser.getIdToken();
-        fetch(pushApi('/subscribe'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idt }, body: JSON.stringify({ token: token, role: 'student' }) }).catch(() => {});
+        try{
+            const idt = await user.getIdToken();
+            fetch(pushApi('/subscribe'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idt }, body: JSON.stringify({ token: token, role: 'student' }) }).catch(() => {});
+        }catch(e){}
         return true;
     }
     function forgetPushToken(){
@@ -1974,8 +2013,10 @@
         try{ perm = await Notification.requestPermission(); }catch(e){}
         hidePushAsk();
         if (perm === 'granted'){
-            try{ await registerStudentPush(); pushRegisteredThisSession = true; markNotifEnabled(); claimAppReward(); showToast('تم تفعيل الإشعارات ✅'); }
-            catch(e){ console.warn('push register', e); showToast('مقدرناش نفعّل الإشعارات، جرّب تاني'); }
+            let ok = false;
+            try{ ok = await registerStudentPush(); pushRegisteredThisSession = !!ok; }catch(e){ console.warn('push register', e); }
+            markNotifEnabled(); claimAppReward();
+            showToast(ok ? 'تم تفعيل الإشعارات ✅' : 'تم السماح بالإشعارات، هنكمّل التفعيل تلقائيًا');
         } else { showToast('محتاج تسمح بالإشعارات من إعدادات الموبايل'); }
         paintPushBox();
     }
@@ -1984,7 +2025,7 @@
     function maybeAskPush(){
         if (!pushReady() || !currentStudent || gateShouldShow()) return;
         if (Notification.permission === 'granted'){
-            if (!pushRegisteredThisSession){ pushRegisteredThisSession = true; registerStudentPush().then((ok) => { if (ok){ markNotifEnabled(); claimAppReward(); } }).catch((e) => console.warn('push register', e)); }
+            if (!pushRegisteredThisSession){ pushRegisteredThisSession = true; registerStudentPush().then((ok) => { if (!ok) pushRegisteredThisSession = false; markNotifEnabled(); claimAppReward(); }).catch((e) => { pushRegisteredThisSession = false; console.warn('push register', e); markNotifEnabled(); claimAppReward(); }); }
             return;
         }
         if (Notification.permission !== 'default') return;
@@ -3708,7 +3749,7 @@ applyTheme();
             n.forEach(d => { const t = d.data(); setTimeout(() => showToast(t.type === 'referral' ? '🎉 مبروك! حصلت على +' + t.amount + ' Coins بسبب دعوة ناجحة.' : 'تم تعديل رصيدك ' + (t.amount > 0 ? '+' : '') + t.amount + ' Coins', 5000), 800); d.ref.update({ seen: true }); });
         }catch(e){ console.error('referral', e); }
     }
-    function setBal(b){ W.bal = b; document.querySelectorAll('.wc-bal').forEach(el => el.textContent = b); }
+    function setBal(b){ W.bal = b; document.querySelectorAll('.wc-bal').forEach(el => el.textContent = b); window.spUpdateEgp && window.spUpdateEgp(b); }
 
     // الحملة اللي شرطها "أول طلب": بتتحسب لما المدعو يعمل طلب
     async function orderHook(){
@@ -3738,7 +3779,7 @@ applyTheme();
             const codeHtml = codes.map(c => { const st = (c.status === 'available' && c.expires && new Date(c.expires) < new Date()) ? 'expired' : c.status, live = st === 'available'; return `<div class="wl-code ${live ? '' : 'dead'}" style="${codes.length > 1 ? 'margin-top:8px;' : ''}"><span class="cd">${esc(c.id)}</span><span class="mt">خصم ${c.discount} جنيه${c.expires ? ' • حتى ' + new Date(c.expires).toLocaleDateString('en-GB') : ''}</span><span class="wl-tag ${live ? 'ok' : ''}">${stMap[st] || st}</span>${live ? `<button type="button" class="wl-redeem" style="padding:7px 11px;" onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.id}');showToast('تم نسخ الكود')">نسخ</button>` : ''}</div>`; }).join('');
             const txHtml = txs.map(t => `<div class="wl-tx"><span class="amt ${t.amount >= 0 ? 'p' : 'n'}">${t.amount >= 0 ? '+' : ''}${t.amount}</span><span class="nm">${esc(t.reason || '')}<small>${new Date(t.created).toLocaleDateString('en-GB')} • الرصيد بعدها ${t.balanceAfter ?? ''}</small></span></div>`).join('');
             pane.innerHTML = head + `
-              <div class="wl-hero"><div class="lbl">رصيدك الحالي</div><div class="bal"><b>${co}</b><small>Coins</small></div>
+              <div class="wl-hero"><div class="lbl">رصيدك الحالي</div><div class="bal"><b>${co}</b><small>Coins</small><small class="wl-egp" id="wl-egp">= ${window.spEgp(co)} جنيه مصري</small></div>
                 <div class="wl-chips"><span>اكتسبت<b>${s.totalEarned || 0}</b></span><span>استخدمت<b>${s.totalSpent || 0}</b></span></div>
                 <button type="button" class="wl-wheel" onclick="openWheel()">🎡 عجلة الحظ <small>لفة كل 24 ساعة</small></button></div>
               <div class="wl-sec"><h4><span class="ic">🤝</span>ادعُ أصدقاءك واكسب Coins</h4>
@@ -4057,9 +4098,10 @@ applyTheme();
       '<div class="pg-ico">🪙</div><h2>إيه هي العملات (Coins)؟</h2>'+
       '<p class="sp-sub">العملات هي مكافآت من StudyPro بتفضل في حسابك وتقدر تستبدلها بخصومات على طلباتك.</p>'+
       '<ul class="ci-list">'+
+      '<li><i>💱</i><div><b>قيمة العملات بالجنيه</b><small>كل <b>5 Coins = 1 جنيه مصري</b> (يعني 100 Coins = 20 جنيه، و250 Coins = 50 جنيه).</small></div></li>'+
       '<li><i>📦</i><div><b>مع كل طلب جديد</b><small>لما طلبك يتقبل، الإدارة بتضيف لحسابك كوينز، وبيجيلك إشعار بالإضافة.</small></div></li>'+
       '<li><i>💚</i><div><b>تعويض لو طلبك اترفض</b><small>لو طلبك اترفض لأي ظرف أو بسبب ضغط الشغل، بنعوّضك بكوينز في حسابك.</small></div></li>'+
-      '<li><i>🎡</i><div><b>عجلة الحظ كل 24 ساعة</b><small>لف العجلة مرة كل يوم واكسب 20 أو 35 أو 65 كوينز، أو مفاجآت زي كود خصم أو 150 و250 كوينز.</small></div></li>'+
+      '<li><i>🎡</i><div><b>عجلة الحظ كل 24 ساعة</b><small>لف العجلة مرة كل يوم واكسب 20 أو 35 أو 65 كوينز، أو مفاجآت زي كود خصم '+WHEEL_DISCOUNT+' جنيه أو 150 و250 كوينز.</small></div></li>'+
       '<li><i>🤝</i><div><b>دعوة الأصدقاء</b><small>ادعُ أصحابك بلينك الدعوة واكسب كوينز عن كل دعوة ناجحة.</small></div></li>'+
       '<li><i>🎁</i><div><b>استبدلها بخصومات</b><small>من قسم "المكافآت المتاحة" في المحفظة، بتحوّل كوينزك لكود خصم على طلباتك.</small></div></li>'+
       '</ul></div>');
@@ -4170,13 +4212,13 @@ applyTheme();
   };
   function showResult(seg,res){
     var out=$('wh-out'); st.busy=false;
-    if(res.amt!=null){ document.querySelectorAll('.wc-bal').forEach(function(el){el.textContent=res.bal;}); }
+    if(res.amt!=null){ document.querySelectorAll('.wc-bal').forEach(function(el){el.textContent=res.bal;}); window.spUpdateEgp&&window.spUpdateEgp(res.bal); }
     var h='',cls='win',fx=0,snd=null;
     if(seg.coins){ fx=(seg.coins>=65||res.doubled)?2:1; snd=function(){sfxWin(fx>1);}; h='🎉 مبروك! ربحت<span class="big">+'+res.amt+' Coins</span>'+(res.doubled?'(اتضاعفت ×2 بفضل هديتك!)':'')+'<br>اتضافت لرصيدك.'; }
     else if(seg.k==='luck'){ cls='luck'; snd=sfxLose; h='😅 حظ أوفر المرة الجاية<br><small style="font-weight:600;color:var(--ink-500)">جرب تاني بعد 24 ساعة.</small>'; }
     else if(seg.k==='gift'){ fx=2; snd=sfxGift; h='🎁 مفاجأة! كسبت لفة تانية في عجلة المفاجآت.<br><button type="button" onclick="wheelNext()">لف عجلة المفاجآت 🎁</button>'; st.pending=true; }
     else if(seg.k==='x2'){ fx=2; snd=function(){sfxWin(true);}; h='🔥 أول كوينز تكسبها هتتضاعف ×2!<br><small style="font-weight:600;color:var(--ink-500)">من الإدارة أو من العجلة.</small>'; }
-    else if(seg.k==='disc'){ fx=2; snd=function(){sfxWin(true);}; h='🎟️ كسبت كود خصم '+WHEEL_DISCOUNT+' جنيه على أي خدمة!<span class="big" style="font-family:var(--font-mono);direction:ltr">'+esc(res.code)+'</span><small style="font-weight:600;color:var(--ink-500)">اتفعّل في حسابك (صالح '+DISCOUNT_DAYS+' يوم). اكتبه في خانة كود الخصم عند طلبك.</small>'; }
+    else if(seg.k==='disc'){ fx=2; snd=function(){sfxWin(true);}; h='🎟️ كسبت كود خصم '+WHEEL_DISCOUNT+' جنيه على أي خدمة!<span class="big" style="font-family:var(--font-mono);direction:ltr">'+esc(res.code)+'</span><small style="font-weight:600;color:var(--ink-500)">الكود مربوط بحسابك إنت بس (صالح '+DISCOUNT_DAYS+' يوم) ومتسجّل عند الإدارة. اكتبه في خانة كود الخصم عند طلبك وهيتحسب مرة واحدة.</small>'; }
     if(cls==='luck'){ var tears=''; for(var ti=0;ti<6;ti++) tears+='<span class="tear" style="left:'+(8+ti*16)+'%;animation-delay:'+(ti*.35).toFixed(2)+'s">💧</span>'; h+=tears; }
     out.innerHTML='<div class="wh-res '+cls+'">'+h+'</div>';
     if(snd) snd();
