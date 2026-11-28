@@ -1814,8 +1814,17 @@ body.sb-open{ overflow:hidden; }
         <div class="modal-head"><h2>تعديل رصيد يدوي</h2><button class="modal-close" onclick="closeModal('adjust-modal')">&times;</button></div>
         <form id="adjust-form" class="modal-body">
             <div class="form-group"><label>الطالب *</label><select id="adj-student" required></select></div>
+            <div class="form-group"><label>نوع الإضافة</label>
+                <select id="adj-type" onchange="adjTypeChanged()">
+                    <option value="order">🎉 مكافأة طلب جديد (تم قبول الطلب)</option>
+                    <option value="reject">💚 تعويض عن رفض الطلب</option>
+                    <option value="busy">⏳ تعويض بسبب ضغط الشغل</option>
+                    <option value="other">✏️ أخرى / خصم يدوي (اكتب السبب)</option>
+                </select></div>
+            <div class="form-group"><label>رقم الطلب <span style="color:var(--ink-500);font-weight:500;">(اختياري)</span></label><input type="text" id="adj-order" placeholder="مثال: ST0001" oninput="adjTypeChanged()"></div>
             <div class="form-group"><label>عدد العملات (موجب = إضافة، سالب = خصم) *</label><input type="number" id="adj-amount" required></div>
-            <div class="form-group"><label>سبب التعديل * (بيتسجل في السجل)</label><input type="text" id="adj-reason" required></div>
+            <div class="form-group"><label>السبب * (بيتسجل في السجل)</label><input type="text" id="adj-reason" required></div>
+            <div style="font-size:12px;color:var(--ink-500);margin:-4px 0 10px;line-height:1.7;">🔔 عند الإضافة بيوصل للطالب إشعار بالعملات المضافة. لو معاه "ضعف الكوينز" من عجلة الحظ هتتضاعف الإضافة وتتسجل في السبب.</div>
             <div class="modal-foot"><button type="submit" class="btn btn-primary">تنفيذ</button><button type="button" class="btn btn-ghost" onclick="closeModal('adjust-modal')">إلغاء</button></div>
         </form>
     </div>
@@ -3546,6 +3555,7 @@ function renderOrdersGrid(data) {
                 <span class="order-price">$${Number(o.price || 0).toLocaleString()}</span>
                 <div class="action-btns">
                     <button class="action-btn edit" onclick="editOrder('${o.id}')" title="تعديل">✏️</button>
+                    <button class="action-btn view" onclick="openAdjustForOrder('${o.id}')" title="إضافة كوينز للطالب">🪙</button>
                     <button class="action-btn delete" onclick="deleteOrder('${o.id}')" title="حذف">🗑️</button>
                 </div>
             </div>
@@ -4219,7 +4229,7 @@ function viewStudent(id) {
                 </div>
             </div>
             <div class="doc-section">
-                <h4>التطبيق والعملات</h4>
+                <h4>التطبيق والعملات <button class="action-btn view" style="margin-inline-start:8px;" onclick="closeModal('view-student-modal'); openAdjustModal('${s.id.replace(/'/g, "\\'")}')" title="إضافة كوينز">🪙 إضافة كوينز</button></h4>
                 <div class="doc-grid">
                     ${field('نزّل التطبيق؟', s.appInstalled ? 'نعم ✅' : 'لا')}
                     ${field('تاريخ التنزيل', s.appInstalledAt ? new Date(s.appInstalledAt).toLocaleString('ar-EG') : '')}
@@ -4273,7 +4283,7 @@ const FV = firebase.firestore.FieldValue;
 const TRIG = { visit: 'عند زيارة الرابط', register: 'عند التسجيل', order: 'عند أول طلب' };
 const VST = { visited: 'زار الرابط', registered: 'سجل حساب', rewarded: 'مكافأة ممنوحة', duplicate: 'مكررة', cancelled: 'مرفوضة' };
 const RST = { available: 'متاح', used: 'مستخدم', expired: 'منتهي', cancelled: 'ملغي' };
-const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', app_install: 'مكافأة تنزيل التطبيق', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
+const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', app_install: 'مكافأة تنزيل التطبيق', wheel: 'عجلة الحظ', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
 const fdate = d => d ? new Date(d).toLocaleDateString('ar-EG') : '—';
 const sName = code => { const s = students.find(x => x.refCode === code); return s ? s.name : code; };
 
@@ -4472,23 +4482,57 @@ async function cancelRedemption(code) {
     } catch (e) { console.error(e); showToast('تعذر الإلغاء', 'error'); }
 }
 
-function openAdjustModal() {
+const ADJ_REASONS = { order: 'مكافأة على طلبك الجديد', reject: 'تعويض عن رفض الطلب', busy: 'تعويض بسبب ضغط الشغل', other: '' };
+function adjTypeChanged() {
+    const t = document.getElementById('adj-type').value, ord = document.getElementById('adj-order').value.trim();
+    document.getElementById('adj-reason').value = t === 'other' ? document.getElementById('adj-reason').value : ADJ_REASONS[t] + (ord ? ' — طلب ' + ord : '');
+}
+function openAdjustModal(studentId, orderNumber, type) {
     document.getElementById('adjust-form').reset();
     document.getElementById('adj-student').innerHTML = '<option value="">-- اختر الطالب --</option>' + students.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ar'))
         .map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name || s.email)} — ${Number(s.coins) || 0} Coins</option>`).join('');
+    if (studentId) document.getElementById('adj-student').value = studentId;
+    document.getElementById('adj-type').value = type || 'order';
+    document.getElementById('adj-order').value = orderNumber || '';
+    adjTypeChanged();
     document.getElementById('adjust-modal').classList.add('active');
+}
+// اختصار من الطلب نفسه: بيحدد الطالب ورقم الطلب ونوع الإضافة حسب حالة الطلب
+function openAdjustForOrder(orderId) {
+    const o = (orders || []).find(x => x.id === orderId); if (!o) return;
+    const st = (students || []).find(x => x.phone && o.phone && phoneKey(x.phone) === phoneKey(o.phone)) || (students || []).find(x => x.email && o.email && String(x.email).toLowerCase() === String(o.email).toLowerCase());
+    if (!st) { showToast('مفيش حساب طالب مرتبط بالطلب ده', 'error'); return; }
+    openAdjustModal(st.id, o.number || '', o.status === 'rejected' ? 'reject' : 'order');
 }
 document.getElementById('adjust-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const id = document.getElementById('adj-student').value, amt = parseInt(document.getElementById('adj-amount').value), reason = document.getElementById('adj-reason').value.trim();
+    const id = document.getElementById('adj-student').value, type = document.getElementById('adj-type').value;
+    let amt = parseInt(document.getElementById('adj-amount').value), reason = document.getElementById('adj-reason').value.trim();
     if (!id || !amt || !reason) { showToast('اكمل كل الحقول', 'error'); return; }
     try {
-        await db.runTransaction(async tx => {
-            const sRef = db.collection('students').doc(id), s = await tx.get(sRef);
-            tx.update(sRef, { coins: FV.increment(amt) });
-            tx.set(db.collection('coinTx').doc(), { studentId: id, studentName: s.data().name || '', amount: amt, type: 'manual', reason, balanceAfter: (s.data().coins || 0) + amt, created: new Date().toISOString(), by: 'admin', seen: false });
+        const out = await db.runTransaction(async tx => {
+            const sRef = db.collection('students').doc(id), s = await tx.get(sRef), d = s.data() || {};
+            const upd = {}; let doubled = false;
+            if (amt > 0 && d.doubleNext) { amt = amt * 2; doubled = true; upd.doubleNext = false; }
+            upd.coins = FV.increment(amt); if (amt > 0) upd.totalEarned = FV.increment(amt);
+            tx.update(sRef, upd);
+            const finalReason = reason + (doubled ? ' (مضاعفة ×2 من عجلة الحظ)' : '');
+            tx.set(db.collection('coinTx').doc(), { studentId: id, studentName: d.name || '', amount: amt, type: 'manual', reason: finalReason, balanceAfter: (d.coins || 0) + amt, created: new Date().toISOString(), by: 'admin', seen: amt > 0 });
+            return { amt, doubled, name: d.name || '' };
         });
-        closeModal('adjust-modal'); showToast('تم تعديل الرصيد وتسجيله في السجل', 'success');
+        if (out.amt > 0) {
+            const n = out.amt;
+            const body = type === 'order' ? `تم إضافة ${n} كوينز لحسابك لأنك عملت طلب جديد 🎉`
+                : type === 'reject' ? `تم رفض طلبك لظروف خاصة بالعمل، وتم تعويضك بـ ${n} كوينز في حسابك 💚`
+                : type === 'busy' ? `بسبب ضغط الشغل، تم تعويضك بـ ${n} كوينز في حسابك 💚`
+                : `تم إضافة ${n} كوينز لحسابك: ${reason}`;
+            const title = '🪙 تم إضافة كوينز لحسابك';
+            try {
+                await db.collection('notifications').add({ title, body, target: id, targetName: out.name, kind: 'coins', createdBy: 'admin', createdAt: new Date().toISOString() });
+                if (adminPushReady() && adminKey()) adminPushCall('/send', { title, body, target: 'student', studentId: id, link: 'index.html' }).catch(err => console.warn('coin push', err));
+            } catch (err) { console.warn('coin notification', err); }
+        }
+        closeModal('adjust-modal'); showToast('تم تعديل الرصيد وتسجيله في السجل' + (amt > 0 ? ' وإرسال إشعار للطالب' : ''), 'success');
     } catch (err) { console.error(err); showToast('تعذر تعديل الرصيد', 'error'); }
 });
 
