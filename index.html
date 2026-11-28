@@ -1023,6 +1023,7 @@
     .ci-list{ list-style:none; padding:0; margin:0 0 6px; text-align:right; display:flex; flex-direction:column; gap:10px; }
     .ci-list li{ display:flex; gap:10px; align-items:flex-start; background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:10px 12px; }
     .ci-list li i{ flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:var(--teal-50); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:17px; }
+    .ci-list small .hl{ display:inline; font-weight:800; color:var(--ink-900); font-size:13px; }
     .ci-list b{ display:block; font-size:13.5px; color:var(--ink-900); } .ci-list small{ display:block; font-size:12px; color:var(--ink-500); line-height:1.7; margin-top:1px; }
     .wh-stage{ position:relative; width:min(78vw,300px); aspect-ratio:1; margin:6px auto 14px; }
     .wh-disc{ width:100%; height:100%; border-radius:50%; box-shadow:0 10px 30px rgba(0,0,0,.28), 0 0 0 6px #f59e0b, 0 0 0 9px rgba(245,158,11,.25); transition:transform 5.2s cubic-bezier(.12,.72,.1,1); }
@@ -1037,6 +1038,8 @@
     .wh-res button{ margin-top:10px; border:none; border-radius:12px; padding:11px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; background:var(--teal-500); color:#06231f; }
     .wh-timer{ font-family:var(--font-mono); font-size:22px; font-weight:800; color:var(--ink-900); direction:ltr; }
     .wh-tag{ display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; margin-bottom:8px; }
+    .remember-row{ display:flex; align-items:center; gap:8px; margin:2px 0 14px; font-size:13px; font-weight:700; color:var(--ink-700); cursor:pointer; user-select:none; }
+    .remember-row input{ width:18px; height:18px; margin:0; accent-color:var(--teal-500); cursor:pointer; }
     .wl-hero .bal small.wl-egp{ font-size:12px; font-weight:700; color:#d1fae5; opacity:.95; margin-inline-start:4px; font-family:inherit; }
     .wh-disc{ transition:none !important; will-change:transform; }
     .wh-pointer{ transform-origin:50% 0; }
@@ -1178,6 +1181,7 @@
                 <form id="login-form-s" autocomplete="on">
                     <div class="field"><label>البريد الإلكتروني أو رقم التليفون</label><input type="text" id="au-ident" autocomplete="username" required></div>
                     <div class="field"><label>كلمة المرور</label><div class="pw-wrap"><input type="password" id="au-pass" autocomplete="current-password" required><button type="button" class="pw-toggle" onclick="togglePw(this)" aria-label="إظهار كلمة المرور" title="إظهار / إخفاء كلمة المرور"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+                    <label class="remember-row"><input type="checkbox" id="au-remember" checked><span>تذكرني</span></label>
                     <button type="submit" class="submit-btn" id="au-login-btn">دخول</button>
                 </form>
                 <form id="register-form" autocomplete="on" style="display:none;">
@@ -2196,6 +2200,7 @@ applyTheme();
         try{ localStorage.removeItem(STUDENT_KEY); }catch(e){}
         applyStudent();
         showView('auth');
+        setTimeout(() => { try{ rememberPrefill(); }catch(e){} }, 50);
     }
     // Fill the order form from the saved profile (phone + email are locked to the account)
     function prefillOrderForm(){
@@ -2331,6 +2336,34 @@ applyTheme();
         }finally{ btn.disabled = false; }
     });
 
+    // ---- تذكرني: الإيميل/التليفون في localStorage، والباسورد في مخزن كلمات السر بتاع المتصفح (مش نص عادي في الموقع) ----
+    const REMEMBER_KEY = 'studypro_remember_ident', REMEMBER_OFF = 'studypro_remember_off';
+    function rememberSave(ident, pass, on){
+        try{
+            if (on){
+                localStorage.setItem(REMEMBER_KEY, ident); localStorage.removeItem(REMEMBER_OFF);
+                if (window.PasswordCredential && navigator.credentials) navigator.credentials.store(new PasswordCredential({ id: ident, password: pass, name: ident })).catch(() => {});
+            } else {
+                localStorage.removeItem(REMEMBER_KEY); localStorage.setItem(REMEMBER_OFF, '1');
+                if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess().catch(() => {});
+            }
+        }catch(e){}
+    }
+    async function rememberPrefill(){
+        const idEl = document.getElementById('au-ident'), pwEl = document.getElementById('au-pass'), cb = document.getElementById('au-remember');
+        if (!idEl || !pwEl || !cb) return;
+        try{ cb.checked = localStorage.getItem(REMEMBER_OFF) !== '1'; }catch(e){}
+        if (!cb.checked) return;
+        let saved = ''; try{ saved = localStorage.getItem(REMEMBER_KEY) || ''; }catch(e){}
+        if (saved && !idEl.value) idEl.value = saved;
+        if (window.PasswordCredential && navigator.credentials && !pwEl.value){
+            try{
+                const c = await navigator.credentials.get({ password: true, mediation: 'silent' });
+                if (c && c.password){ if (!idEl.value) idEl.value = c.id; pwEl.value = c.password; }
+            }catch(e){}
+        }
+    }
+    window.addEventListener('load', () => { rememberPrefill(); });
     document.getElementById('login-form-s').addEventListener('submit', async (e) => {
         e.preventDefault();
         const ident = document.getElementById('au-ident').value.trim();
@@ -2365,6 +2398,7 @@ applyTheme();
                 snap = await ref.get();
             }
             const u = snap.data();
+            rememberSave(ident, pass, document.getElementById('au-remember').checked);
             startSession({ id, name: u.name, phone: u.phone, email: u.email || email, level: u.level, college: u.college, university: u.university });
             e.target.reset();
         }catch(err){
@@ -4098,7 +4132,7 @@ applyTheme();
       '<div class="pg-ico">🪙</div><h2>إيه هي العملات (Coins)؟</h2>'+
       '<p class="sp-sub">العملات هي مكافآت من StudyPro بتفضل في حسابك وتقدر تستبدلها بخصومات على طلباتك.</p>'+
       '<ul class="ci-list">'+
-      '<li><i>💱</i><div><b>قيمة العملات بالجنيه</b><small>كل <b>5 Coins = 1 جنيه مصري</b> (يعني 100 Coins = 20 جنيه، و250 Coins = 50 جنيه).</small></div></li>'+
+      '<li><i>💱</i><div><b>قيمة العملات بالجنيه</b><small><span class="hl">كل 5 كوينز = 1 جنيه مصري</span><br>يعني 100 كوين = 20 جنيه، و250 كوين = 50 جنيه.</small></div></li>'+
       '<li><i>📦</i><div><b>مع كل طلب جديد</b><small>لما طلبك يتقبل، الإدارة بتضيف لحسابك كوينز، وبيجيلك إشعار بالإضافة.</small></div></li>'+
       '<li><i>💚</i><div><b>تعويض لو طلبك اترفض</b><small>لو طلبك اترفض لأي ظرف أو بسبب ضغط الشغل، بنعوّضك بكوينز في حسابك.</small></div></li>'+
       '<li><i>🎡</i><div><b>عجلة الحظ كل 24 ساعة</b><small>لف العجلة مرة كل يوم واكسب 20 أو 35 أو 65 كوينز، أو مفاجآت زي كود خصم '+WHEEL_DISCOUNT+' جنيه أو 150 و250 كوينز.</small></div></li>'+
