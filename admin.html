@@ -1036,6 +1036,8 @@ body.sb-open{ overflow:hidden; }
 <!-- Used to build real .xlsx files client-side for the "Excel" export buttons -->
 <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
 
@@ -1131,6 +1133,9 @@ body.sb-open{ overflow:hidden; }
                 <span class="nav-icon">⭐</span> تقييمات الطلاب
                 <span class="nav-count" id="nav-count-ratings">0</span>
             </a>
+            <a href="#" class="nav-item" data-page="notifications">
+                <span class="nav-icon">🔔</span> الإشعارات
+            </a>
             <a href="#" class="nav-item" data-page="trash">
                 <span class="nav-icon">🗑️</span> سلة المهملات
                 <span class="nav-count" id="nav-count-trash">0</span>
@@ -1174,6 +1179,11 @@ body.sb-open{ overflow:hidden; }
             </div>
             <div class="topbar-spacer"></div>
             <div class="topbar-actions">
+                <div class="ab-wrap">
+                    <button class="icon-btn" id="ab-bell" title="تنبيهات الأدمن" onclick="adminToggleBell(event)">🔔</button>
+                    <span class="ab-badge" id="ab-badge">0</span>
+                    <div class="ab-panel" id="ab-panel"></div>
+                </div>
                 <button class="icon-btn" id="theme-toggle-btn" title="تبديل الوضع الليلي" onclick="toggleTheme(event)">🌙</button>
             </div>
         </div>
@@ -1502,6 +1512,58 @@ body.sb-open{ overflow:hidden; }
                                 <tr><th>التاريخ</th><th>الاسم</th><th>التقييم العام</th><th>هترشحنا؟</th><th>ظاهر بصفحة الطالب</th><th>إجراءات</th></tr>
                             </thead>
                             <tbody id="ratings-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ Notifications ============ -->
+            <section id="page-notifications" class="page">
+                <div class="page-header">
+                    <div>
+                        <div class="page-eyebrow">NOTIFICATIONS</div>
+                        <h1>الإشعارات</h1>
+                        <p>ابعت إشعار للطلاب: بيظهر جوه التطبيق وبيوصل على الموبايل كإشعار خارجي</p>
+                    </div>
+                </div>
+
+                <div class="table-card ntf-card">
+                    <h3>📤 إرسال إشعار جديد</h3>
+                    <div class="ntf-grid">
+                        <label>الإرسال إلى
+                            <select id="ntf-target" onchange="ntfTargetChange()">
+                                <option value="all">كل الطلاب</option>
+                                <option value="student">طالب محدد</option>
+                            </select>
+                        </label>
+                        <label id="ntf-student-wrap" style="display:none;">الطالب
+                            <input id="ntf-student" list="ntf-students-list" placeholder="ابحث بالاسم أو رقم التليفون" autocomplete="off">
+                            <datalist id="ntf-students-list"></datalist>
+                        </label>
+                        <label class="full">العنوان
+                            <input id="ntf-title" maxlength="80" placeholder="مثال: عرض خاص لفترة محدودة">
+                        </label>
+                        <label class="full">نص الإشعار
+                            <textarea id="ntf-body" rows="3" maxlength="240" placeholder="اكتب الرسالة اللي هتوصل للطلاب"></textarea>
+                        </label>
+                    </div>
+                    <button class="btn btn-teal" id="ntf-send-btn" onclick="sendNotification()">📤 إرسال الإشعار</button>
+                    <div class="ntf-status" id="ntf-send-status"></div>
+                </div>
+
+                <div class="table-card ntf-card">
+                    <h3>📱 إشعارات الموبايل بتاعتك (الأدمن)</h3>
+                    <p class="sub">فعّلها على موبايلك عشان يجيلك إشعار خارجي أول ما طالب يسجّل طلب جديد. اكتب مفتاح الإرسال (ADMIN_KEY اللي حطيته في الـ Worker) مرة واحدة على كل جهاز.</p>
+                    <input type="password" class="ntf-key" id="ntf-admin-key" placeholder="مفتاح الإرسال" autocomplete="off">
+                    <div style="margin-top:12px;"><button class="btn btn-ghost" onclick="adminEnablePush()">🔔 فعّل إشعارات الأدمن على الجهاز ده</button></div>
+                    <div class="ntf-status" id="ntf-push-status"></div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>التاريخ</th><th>إلى</th><th>العنوان</th><th>النص</th><th>إجراءات</th></tr></thead>
+                            <tbody id="ntf-tbody"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1904,6 +1966,7 @@ function isAdminAuthed() {
 }
 
 function showAdminApp() {
+    setTimeout(() => { try { adminPushInit(); adminRenderBell(); } catch (e) {} }, 2500);
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-container').style.display = 'flex';
     startApp();
@@ -2163,6 +2226,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
         if (page === 'referrals') refreshReferrals();
         if (page === 'coins') refreshCoins();
         if (page === 'trash') refreshTrash();
+        if (page === 'notifications') refreshNotifications();
     });
 });
 
@@ -2180,6 +2244,7 @@ function initListeners() {
     }, err => console.error('invoices listener', err));
 
     db.collection('orders').orderBy('created', 'desc').onSnapshot(snap => {
+        try { adminTrackChanges('orders', snap); } catch (e) { console.warn(e); }
         orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         refreshActivePage();
     }, err => console.error('orders listener', err));
@@ -2190,11 +2255,13 @@ function initListeners() {
     }, err => console.error('promocodes listener', err));
 
     db.collection('refunds').orderBy('created', 'desc').onSnapshot(snap => {
+        try { adminTrackChanges('refunds', snap); } catch (e) { console.warn(e); }
         refunds = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         refreshActivePage();
     }, err => console.error('refunds listener', err));
 
     db.collection('ratings').orderBy('created', 'desc').onSnapshot(snap => {
+        try { adminTrackChanges('ratings', snap); } catch (e) { console.warn(e); }
         ratings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         refreshActivePage();
     }, err => console.error('ratings listener', err));
@@ -2241,6 +2308,7 @@ function refreshActivePage() {
     if (id === 'referrals') refreshReferrals();
     if (id === 'coins') refreshCoins();
     if (id === 'trash') refreshTrash();
+    if (id === 'notifications') refreshNotifications();
     updateNavCounts();
 }
 
@@ -2256,6 +2324,204 @@ function updateNavCounts() {
 }
 
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+// =============================================================
+// Notifications (admin): send to students + admin alerts + push
+// =============================================================
+const ADMIN_PUSH_CONFIG = {
+    vapidKey: '',   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
+    apiUrl: ''      // رابط الـ Worker، مثال: https://studypro-push.YOURNAME.workers.dev
+};
+const ADMIN_PUSH_KEY = 'studypro_admin_push_key', ADMIN_EVENTS_KEY = 'studypro_admin_events', ADMIN_SEEN_KEY = 'studypro_admin_seen';
+const ORDER_STATUS_PUSH = ['accepted', 'in_progress', 'completed', 'rejected', 'cancelled'];
+let ntfUnsub = null, ntfItems = [];
+const _trackInit = {};
+
+function adminPushReady() { return !!(ADMIN_PUSH_CONFIG.vapidKey && ADMIN_PUSH_CONFIG.apiUrl && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window); }
+function adminPushApi(path) { return ADMIN_PUSH_CONFIG.apiUrl.replace(/\/$/, '') + path; }
+function adminKey() { try { return localStorage.getItem(ADMIN_PUSH_KEY) || ''; } catch (e) { return ''; } }
+function ntfLoadScript(src) {
+    return new Promise((res, rej) => {
+        if (document.querySelector('script[src="' + src + '"]')) return res();
+        const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+    });
+}
+async function adminPushCall(path, body) {
+    const r = await fetch(adminPushApi(path), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey() }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ('http-' + r.status));
+    return j;
+}
+
+// ---- Send page ----
+function ntfTargetChange() {
+    const t = document.getElementById('ntf-target').value;
+    document.getElementById('ntf-student-wrap').style.display = t === 'student' ? '' : 'none';
+}
+function ntfStudentLabel(st) { return (st.name || 'بدون اسم') + ' — ' + (st.phone || st.email || st.id); }
+function refreshNotifications() {
+    const dl = document.getElementById('ntf-students-list');
+    if (dl) dl.innerHTML = (students || []).map(st => '<option value="' + escapeHtml(ntfStudentLabel(st)) + '"></option>').join('');
+    const keyEl = document.getElementById('ntf-admin-key');
+    if (keyEl && !keyEl.value) keyEl.value = adminKey();
+    adminPushStatus();
+    if (!ntfUnsub) {
+        ntfUnsub = db.collection('notifications').orderBy('createdAt', 'desc').limit(60).onSnapshot(snap => {
+            ntfItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            ntfRenderTable();
+        }, err => console.error('notifications listener', err));
+    } else { ntfRenderTable(); }
+}
+function ntfRenderTable() {
+    const tb = document.getElementById('ntf-tbody'); if (!tb) return;
+    if (!ntfItems.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:26px;color:var(--ink-500);">لسه ماتبعتش إشعارات</td></tr>'; return; }
+    tb.innerHTML = ntfItems.map(n => {
+        let when = ''; try { when = new Date(n.createdAt).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {}
+        const to = n.target === 'all' ? 'كل الطلاب' : (n.targetName || 'طالب محدد');
+        return '<tr><td>' + escapeHtml(when) + '</td><td>' + escapeHtml(to) + '</td><td><b>' + escapeHtml(n.title || '') + '</b></td><td>' + escapeHtml(n.body || '') +
+            '</td><td><button class="btn btn-danger-ghost btn-sm" onclick="ntfDelete(\'' + n.id + '\')">حذف</button></td></tr>';
+    }).join('');
+}
+async function ntfDelete(id) {
+    if (!confirm('تحذف الإشعار ده؟ هيختفي من عند الطلاب كمان.')) return;
+    try { await db.collection('notifications').doc(id).delete(); showToast('تم حذف الإشعار'); } catch (e) { showToast('مقدرناش نحذف الإشعار', 'error'); }
+}
+async function sendNotification() {
+    const title = document.getElementById('ntf-title').value.trim();
+    const body = document.getElementById('ntf-body').value.trim();
+    const targetType = document.getElementById('ntf-target').value;
+    const statusEl = document.getElementById('ntf-send-status');
+    if (!title && !body) { showToast('اكتب عنوان أو نص للإشعار', 'error'); return; }
+    let target = 'all', targetName = '', studentId = '';
+    if (targetType === 'student') {
+        const val = document.getElementById('ntf-student').value.trim();
+        const st = (students || []).find(x => ntfStudentLabel(x) === val) || (students || []).find(x => x.phone && x.phone === val);
+        if (!st) { showToast('اختار الطالب من القايمة', 'error'); return; }
+        target = st.id; studentId = st.id; targetName = st.name || st.phone || '';
+    }
+    const btn = document.getElementById('ntf-send-btn'); btn.disabled = true;
+    try {
+        await db.collection('notifications').add({ title: title, body: body, target: target, targetName: targetName, kind: 'manual', createdBy: 'admin', createdAt: new Date().toISOString() });
+        let msg = '✅ اتسجّل جوه التطبيق';
+        if (adminPushReady() && adminKey()) {
+            try {
+                const r = await adminPushCall('/send', { title: title, body: body, target: targetType === 'student' ? 'student' : 'all', studentId: studentId, link: 'index.html' });
+                msg += targetType === 'student' ? (' + اتبعت لـ ' + (r.sent || 0) + ' جهاز') : ' + اتبعت كإشعار على موبايلات الطلاب';
+            } catch (e) { msg += ' — بس الإرسال للموبايل فشل (' + (e.message || 'خطأ') + ')'; }
+        } else { msg += ' — إشعارات الموبايل مش متفعلة (راجع إعدادات الـ Worker ومفتاح الإرسال)'; }
+        statusEl.textContent = msg;
+        showToast('تم إرسال الإشعار');
+        document.getElementById('ntf-title').value = ''; document.getElementById('ntf-body').value = '';
+    } catch (e) { console.error(e); showToast('حصلت مشكلة في الإرسال', 'error'); }
+    btn.disabled = false;
+}
+
+// ---- Admin phone push ----
+function adminPushStatus() {
+    const el = document.getElementById('ntf-push-status'); if (!el) return;
+    if (!adminPushReady()) { el.textContent = 'محتاج تضبط VAPID key ورابط الـ Worker في الكود الأول (راجع دليل الإعداد).'; return; }
+    const p = Notification.permission;
+    el.textContent = p === 'granted' ? (adminKey() ? '✅ الإشعارات متفعلة على الجهاز ده' : 'اكتب مفتاح الإرسال وفعّل تاني') : (p === 'denied' ? '❌ الإشعارات متقفلة من إعدادات المتصفح' : 'لسه ماتفعلتش على الجهاز ده');
+}
+async function adminRegisterPush() {
+    await ntfLoadScript('https://www.gstatic.com/firebasejs/12.16.0/firebase-messaging-compat.js');
+    await navigator.serviceWorker.register('sw.js');
+    const reg = await navigator.serviceWorker.ready;
+    const token = await firebase.messaging().getToken({ vapidKey: ADMIN_PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
+    if (!token) throw new Error('no-token');
+    await db.collection('pushTokens').doc(token).set({ role: 'admin', createdAt: new Date().toISOString(), ua: (navigator.userAgent || '').slice(0, 120) }, { merge: true });
+    await adminPushCall('/subscribe', { token: token, role: 'admin' });
+}
+async function adminEnablePush() {
+    if (!adminPushReady()) { showToast('ضبط الـ VAPID key ورابط الـ Worker الأول', 'error'); adminPushStatus(); return; }
+    const k = document.getElementById('ntf-admin-key').value.trim();
+    if (!k) { showToast('اكتب مفتاح الإرسال', 'error'); return; }
+    try { localStorage.setItem(ADMIN_PUSH_KEY, k); } catch (e) {}
+    let perm = 'default'; try { perm = await Notification.requestPermission(); } catch (e) {}
+    if (perm !== 'granted') { showToast('لازم تسمح بالإشعارات', 'error'); adminPushStatus(); return; }
+    try { await adminRegisterPush(); showToast('تم تفعيل إشعارات الأدمن'); }
+    catch (e) { console.warn(e); showToast('فشل التفعيل — اتأكد من المفتاح ورابط الـ Worker', 'error'); }
+    adminPushStatus();
+}
+function adminPushInit() {
+    if (!adminPushReady() || Notification.permission !== 'granted' || !adminKey()) return;
+    adminRegisterPush().catch(e => console.warn('admin push refresh', e));
+}
+
+// ---- Admin in-app alerts (bell) ----
+function adminEvents() { try { return JSON.parse(localStorage.getItem(ADMIN_EVENTS_KEY) || '[]'); } catch (e) { return []; } }
+function adminSaveEvents(list) { try { localStorage.setItem(ADMIN_EVENTS_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {} }
+function adminBeep() {
+    try {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        const ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.18); setTimeout(() => ctx.close(), 400);
+    } catch (e) {}
+}
+function adminPushEvent(icon, text, page) {
+    const list = adminEvents();
+    list.unshift({ t: Date.now(), icon: icon, text: text, page: page });
+    adminSaveEvents(list);
+    adminRenderBell();
+    showToast(icon + ' ' + text);
+    adminBeep();
+}
+function adminRenderBell() {
+    const list = adminEvents();
+    let seen = 0; try { seen = Number(localStorage.getItem(ADMIN_SEEN_KEY) || 0); } catch (e) {}
+    const unread = list.filter(e => e.t > seen).length;
+    const b = document.getElementById('ab-badge');
+    if (b) { b.textContent = unread > 9 ? '9+' : unread; b.classList.toggle('show', unread > 0); }
+    const p = document.getElementById('ab-panel'); if (!p) return;
+    p.innerHTML = '<div class="ab-head"><span>🔔 تنبيهات</span><button onclick="adminClearEvents(event)">مسح الكل</button></div>' +
+        (list.length ? list.map(e => {
+            let when = ''; try { when = new Date(e.t).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }); } catch (x) {}
+            return '<div class="ab-item' + (e.t > seen ? ' new' : '') + '" onclick="adminGoPage(\'' + escapeHtml(e.page || 'orders') + '\')"><span>' + escapeHtml(e.icon || '🔔') + '</span><div>' + escapeHtml(e.text) + '<small>' + escapeHtml(when) + '</small></div></div>';
+        }).join('') : '<div class="ab-empty">مفيش تنبيهات جديدة</div>');
+}
+function adminToggleBell(ev) {
+    if (ev) ev.stopPropagation();
+    const p = document.getElementById('ab-panel'); const open = p.classList.toggle('show');
+    if (open) { try { localStorage.setItem(ADMIN_SEEN_KEY, String(Date.now())); } catch (e) {} setTimeout(adminRenderBellKeepOpen, 1500); }
+}
+function adminRenderBellKeepOpen() { const b = document.getElementById('ab-badge'); if (b) b.classList.remove('show'); }
+function adminClearEvents(ev) { if (ev) ev.stopPropagation(); adminSaveEvents([]); adminRenderBell(); }
+function adminGoPage(page) {
+    document.getElementById('ab-panel').classList.remove('show');
+    const el = document.querySelector('.nav-item[data-page="' + page + '"]'); if (el) el.click();
+}
+document.addEventListener('click', (e) => { const p = document.getElementById('ab-panel'); if (p && p.classList.contains('show') && !e.target.closest('.ab-wrap')) p.classList.remove('show'); });
+
+// ---- Track realtime changes ----
+function adminTrackChanges(col, snap) {
+    if (!_trackInit[col]) { _trackInit[col] = true; return; }              // أول snapshot = تحميل أولي، مش جديد
+    snap.docChanges().forEach(ch => {
+        const d = ch.doc.data() || {};
+        if (ch.type === 'added') {
+            if (col === 'orders' && d.source === 'student-form') adminPushEvent('📥', 'طلب جديد ' + (d.number || '') + (d.name ? ' — ' + d.name : ''), 'orders');
+            else if (col === 'refunds') adminPushEvent('🔄', 'طلب استرجاع جديد' + (d.name ? ' — ' + d.name : ''), 'refunds');
+            else if (col === 'ratings') adminPushEvent('⭐', 'تقييم جديد' + (d.overall ? ' (' + d.overall + '/5)' : ''), 'ratings');
+        } else if (ch.type === 'modified' && col === 'orders') {
+            const prev = (orders || []).find(o => o.id === ch.doc.id);
+            if (prev && prev.status !== d.status && ORDER_STATUS_PUSH.indexOf(d.status) !== -1) notifyStudentOrderStatus(ch.doc.id, d);
+        }
+    });
+}
+async function notifyStudentOrderStatus(orderId, o) {
+    try {
+        const st = (students || []).find(x => x.phone && o.phone && String(x.phone) === String(o.phone));
+        if (!st) return;
+        const ref = db.collection('notifications').doc('st_' + orderId + '_' + o.status);
+        if ((await ref.get()).exists) return;                                // ما نكررش نفس الحالة
+        const label = (STATUS_LABELS.order && STATUS_LABELS.order[o.status]) || o.status;
+        const title = 'تحديث على طلبك ' + (o.number || '');
+        const body = 'حالة طلبك دلوقتي: ' + label;
+        await ref.set({ title: title, body: body, target: st.id, targetName: st.name || '', kind: 'order-status', orderId: orderId, createdBy: 'system', createdAt: new Date().toISOString() });
+        if (adminPushReady() && adminKey()) adminPushCall('/send', { title: title, body: body, target: 'student', studentId: st.id, link: 'index.html' }).catch(e => console.warn('status push', e));
+    } catch (e) { console.warn('notifyStudentOrderStatus', e); }
+}
+
 
 // =============================================================
 // Dashboard
@@ -4277,6 +4543,30 @@ tr { page-break-inside: avoid; }
 tr:nth-child(even) td { background:#f4f6f9; }
 @media print { body { padding:0; } th { background:#16233d !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 
+
+/* ---- Notifications (admin) ---- */
+.ntf-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+.ntf-grid label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink-700); }
+.ntf-grid label.full{ grid-column:1 / -1; }
+.ntf-grid input,.ntf-grid select,.ntf-grid textarea,.ntf-key{ width:100%; margin-top:6px; padding:11px 13px; border:1.5px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink-900); font-family:inherit; font-size:14px; }
+.ntf-grid input:focus,.ntf-grid select:focus,.ntf-grid textarea:focus,.ntf-key:focus{ outline:none; border-color:var(--teal-500); }
+.ntf-card{ padding:20px; margin-bottom:16px; }
+.ntf-card h3{ font-size:15px; margin:0 0 6px; color:var(--ink-900); }
+.ntf-card p.sub{ font-size:12.5px; color:var(--ink-500); margin:0 0 14px; line-height:1.8; }
+.ntf-status{ font-size:12.5px; margin-top:10px; color:var(--ink-700); line-height:1.8; }
+@media (max-width:640px){ .ntf-grid{ grid-template-columns:1fr; } }
+.ab-wrap{ position:relative; }
+.ab-badge{ position:absolute; top:-6px; right:-6px; min-width:18px; height:18px; padding:0 5px; border-radius:99px; background:#ef4444; color:#fff; font-size:10.5px; font-weight:800; display:none; align-items:center; justify-content:center; }
+.ab-badge.show{ display:inline-flex; }
+.ab-panel{ display:none; position:absolute; top:48px; left:0; width:min(340px,86vw); max-height:60vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:0 18px 44px rgba(6,10,20,.28); z-index:300; }
+.ab-panel.show{ display:block; }
+.ab-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border); font-size:13.5px; font-weight:800; color:var(--ink-900); }
+.ab-head button{ border:none; background:none; color:var(--teal-600); font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.ab-item{ display:flex; gap:10px; padding:11px 14px; border-bottom:1px solid var(--border); cursor:pointer; font-size:13px; color:var(--ink-900); }
+.ab-item:hover{ background:var(--paper); }
+.ab-item.new{ background:rgba(16,185,129,.07); }
+.ab-item small{ display:block; color:var(--ink-500); font-size:11px; margin-top:3px; }
+.ab-empty{ padding:26px 14px; text-align:center; color:var(--ink-500); font-size:13px; }
 </style></head>
 <body>
 <h1>${escapeHtml(title)}</h1>
