@@ -252,6 +252,16 @@
     .ig-steps ol{ margin:0; padding:0 18px 0 0; font-size:13px; color:var(--ink-700); line-height:2; font-weight:700; }
     .ig-note{ font-size:11.5px; color:var(--ink-500); margin-top:12px; line-height:1.7; }
     .ig-ok{ color:var(--teal-600); font-weight:800; }
+    .ig-reward{ display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 14px; padding:10px 12px; border-radius:14px; font-size:13px; font-weight:800; color:var(--ink-900);
+        background:linear-gradient(135deg,color-mix(in srgb,#fcd34d 30%,var(--surface)),var(--surface)); border:1px solid color-mix(in srgb,#f59e0b 45%,var(--border)); }
+    .ig-reward b{ color:#b45309; font-size:15px; }
+    .ig-check{ list-style:none; margin:0 0 16px; padding:0; display:flex; flex-direction:column; gap:8px; text-align:right; }
+    .ig-check li{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--paper); border:1px solid var(--border); font-size:13px; font-weight:700; color:var(--ink-700); }
+    .ig-check li i{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:12px; }
+    .ig-check li.done{ color:var(--teal-600); border-color:color-mix(in srgb,var(--teal-500) 50%,var(--border)); }
+    .ig-check li.done i{ background:var(--teal-500); border-color:var(--teal-500); color:#06231f; }
+    .ig-check li.done i::before{ content:'✓'; }
+    .ig-party{ font-size:54px; line-height:1; margin:0 0 8px; }
 
 
     /* ---------- Notifications (student) ---------- */
@@ -858,6 +868,86 @@
     .pf-note{ margin:12px 16px 0; font-size:11.5px; color:var(--ink-500); line-height:1.8; text-align:right; }
     .pfv .submit-btn{ display:block; width:calc(100% - 32px); margin:14px 16px 18px; }
     @media (max-width:520px){ .pf-sec .row2{ grid-template-columns:1fr; gap:0; } .pf-sec .row2 .field{ margin-bottom:12px !important; } .pf-sec .row2:last-child .field:last-child{ margin-bottom:0 !important; } .pf-sec .field{ margin-bottom:12px; } }
+
+    /* ================= Theme tuning v3: softer dark + less-white light ================= */
+    :root{
+      --paper:#E7EEEA; --page-bg:#E7EEEA; --perf:#E7EEEA; --surface:#FBFDFC; --surface-2:#DFE8E3;
+      --border:#CBD8D1; --border-strong:#B5C6BD;
+      --ink-900:#0F1F18; --ink-700:#2B4034; --ink-500:#566D61; --ink-400:#869A8F;
+      --teal-50:#DDF3EA; --shadow-c:0 6px 24px rgba(16,40,30,.10);
+      --ring:0 0 0 3px rgba(16,185,129,.22);
+    }
+    :root[data-theme="dark"]{
+      --paper:#142520; --page-bg:#142520; --perf:#142520; --surface:#1B3129; --surface-2:#223B32;
+      --border:#2F4E42; --border-strong:#3F6455;
+      --ink-900:#EEF4F1; --ink-700:#CDDBD3; --ink-500:#9FB5AA; --ink-400:#7C948A;
+      --teal-50:rgba(16,185,129,.16); --shadow-c:0 10px 28px rgba(0,0,0,.28);
+      --ring:0 0 0 3px rgba(16,185,129,.30);
+    }
+    .ig-overlay{ background:var(--page-bg); }
+
+    /* ================= Pro polish: order form / lookup / payment / rating ================= */
+    .card,.lookup-card,.rating-card{ border-radius:20px; padding:clamp(18px,4vw,30px); }
+    .field label{ font-size:13px; font-weight:700; color:var(--ink-700); margin-bottom:7px; }
+    .field input,.field select,.rating-card textarea,.input-clear-wrap input,.lookup-row input{
+      border:1.5px solid var(--border); border-radius:12px; background:var(--paper); color:var(--ink-900);
+      transition:border-color .15s, box-shadow .15s, background .15s; }
+    .field input:focus,.field select:focus,.rating-card textarea:focus,.input-clear-wrap input:focus,.lookup-row input:focus{
+      outline:none; border-color:var(--teal-500); box-shadow:var(--ring); background:var(--surface); }
+    .submit-btn{ border-radius:14px; padding:15px; font-size:15.5px; letter-spacing:.2px; box-shadow:0 10px 22px rgba(16,185,129,.28); }
+
+    .pg-ico{ width:58px; height:58px; border-radius:18px; margin:2px auto 12px; display:flex; align-items:center; justify-content:center; font-size:28px;
+      background:linear-gradient(135deg,var(--teal-50),color-mix(in srgb,var(--teal-500) 22%,var(--surface))); border:1px solid color-mix(in srgb,var(--teal-500) 30%,var(--border)); }
+    .lookup-card h2,.rating-card h2{ text-align:center; font-size:21px; font-weight:800; }
+    .lookup-card > p.sub{ text-align:center; max-width:420px; margin-inline:auto; }
+
+    .form-head{ text-align:center; margin:4px 0 22px; }
+    .form-head h2{ font-size:21px; font-weight:800; color:var(--ink-900); margin:0 0 4px; }
+    .form-head p{ font-size:13px; color:var(--ink-500); margin:0; line-height:1.7; }
+    .fs-title{ display:flex; align-items:center; gap:10px; margin:26px 0 14px; padding-bottom:10px; border-bottom:1px dashed var(--border-strong); font-size:14.5px; font-weight:800; color:var(--ink-900); }
+    .fs-title.first{ margin-top:6px; }
+    .fs-title .n{ width:26px; height:26px; border-radius:50%; background:var(--teal-500); color:#06231f; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:0 0 auto; }
+    .fs-title small{ margin-inline-start:auto; font-size:11.5px; font-weight:600; color:var(--ink-500); }
+    .trust-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
+    .trust-row span{ font-size:11.5px; font-weight:700; color:var(--ink-700); background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:6px 12px; }
+    @media (max-width:520px){ .row2{ grid-template-columns:1fr; gap:0; } }
+
+    .mode-choice{ display:grid; gap:12px; margin-top:6px; }
+    .mode-choice-btn{ border:1.5px solid var(--border); border-radius:16px; padding:16px; background:var(--surface); box-shadow:0 2px 10px rgba(0,0,0,.04); transition:transform .15s, border-color .15s, box-shadow .15s; }
+    .mode-choice-btn:hover{ transform:translateY(-2px); box-shadow:0 10px 22px rgba(16,185,129,.14); }
+    .mode-choice-btn .mc-icon{ width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:var(--teal-50); font-size:24px; }
+    .lookup-row{ background:var(--paper); border:1.5px solid var(--border); border-radius:16px; padding:6px; gap:6px; }
+    .lookup-row .input-clear-wrap{ flex:1; }
+    .lookup-row input{ border:none !important; background:transparent !important; box-shadow:none !important; }
+    .lookup-row button{ border-radius:12px; padding-inline:22px; font-weight:800; }
+    .mode-back-link,.phone-toggle-link{ font-weight:700; }
+    .status-result{ position:relative; border:1px solid var(--border); border-radius:18px; padding:22px 18px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.06); overflow:hidden; }
+    .status-result::before{ content:''; position:absolute; inset:0 0 auto 0; height:4px; background:var(--teal-500); }
+    .status-result.waiting::before,.status-result.new::before,.status-result.pending::before{ background:var(--warn); }
+    .status-result.rejected::before,.status-result.cancelled::before{ background:var(--danger); }
+    .status-result.notfound::before{ background:var(--border-strong); }
+    .status-result .s-icon{ width:56px; height:56px; border-radius:50%; margin:4px auto 10px; display:flex; align-items:center; justify-content:center; font-size:28px; background:var(--surface); box-shadow:0 4px 12px rgba(0,0,0,.08); }
+    .status-result .s-label{ font-size:17px; }
+    .status-result .telegram-btn{ margin-top:14px; border-radius:14px; padding:13px 26px; font-weight:800; font-size:15px; box-shadow:0 10px 22px rgba(16,185,129,.28); }
+
+    .mini-steps{ display:flex; align-items:center; justify-content:center; gap:6px; margin:0 0 18px; flex-wrap:wrap; }
+    .mini-steps span{ font-size:12px; font-weight:700; color:var(--ink-700); background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:6px 12px; }
+    .mini-steps i{ color:var(--ink-400); font-style:normal; font-size:12px; }
+    .mini-steps span b{ color:var(--teal-600); margin-inline-end:4px; }
+
+    .star-wrap{ text-align:center; background:var(--paper); border:1px solid var(--border); border-radius:18px; padding:18px 12px 14px; margin-bottom:22px; }
+    .star-wrap .q-label{ text-align:center; }
+    .star-picker{ margin-bottom:8px; gap:10px; }
+    .star-picker .star{ font-size:40px; line-height:1; color:var(--border-strong); }
+    .star-picker .star.filled{ color:var(--amber-500); }
+    .star-caption{ min-height:22px; font-size:13.5px; font-weight:800; color:var(--teal-600); }
+    .rating-card .q-block{ background:var(--paper); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:14px; }
+    .rating-card .star-wrap.q-block{ padding:18px 12px 14px; }
+    .rating-card .q-block .q-label{ font-size:13.5px; color:var(--ink-900); font-weight:800; }
+    .qr-group{ display:grid; gap:8px; }
+    .qr-option{ border:1.5px solid var(--border); border-radius:12px; padding:11px 12px; background:var(--surface); transition:border-color .15s, background .15s; }
+    .qr-option:hover{ background:var(--teal-50); }
+    .rating-card .field.q-block label{ font-size:13.5px; font-weight:800; color:var(--ink-900); }
 </style>
     </head>
     <body>
@@ -877,10 +967,13 @@
 <div class="ig-overlay" id="install-gate" role="dialog" aria-modal="true" aria-labelledby="ig-title">
     <div class="ig-card">
         <img class="ig-icon" src="icons/icon-192.png" alt="StudyPro">
+        <div class="ig-reward" id="ig-reward">🎁 <span>نزّل التطبيق وفعّل الإشعارات واكسب <b>50 Coins</b> هدية</span></div>
         <h2 id="ig-title">لازم تنزّل التطبيق الأول</h2>
         <p id="ig-text">عشان تكمّل وتستخدم StudyPro، نزّل التطبيق على موبايلك. بياخد ثواني ومش بيحتل مساحة.</p>
+        <ul class="ig-check" id="ig-check"><li id="igc-install"><i></i>تنزيل التطبيق</li><li id="igc-notif"><i></i>تفعيل الإشعارات</li></ul>
         <div class="ig-steps" id="ig-steps"><ol id="ig-steps-list"></ol></div>
         <button type="button" class="ig-btn" id="ig-btn" onclick="gateInstallClick()">⬇️ نزّل التطبيق</button>
+        <button type="button" class="ig-btn alt" id="ig-recheck" style="display:none;" onclick="gateRecheck()">🔄 فعّلتها، تحقّق تاني</button>
         <button type="button" class="ig-btn alt" id="ig-copy" style="display:none;" onclick="gateCopyLink()">📋 انسخ الرابط</button>
         <button type="button" class="ig-btn alt" onclick="gateLogout()">تسجيل الخروج</button>
         <div class="ig-note" id="ig-note"></div>
@@ -996,6 +1089,8 @@
         <div id="form-view" class="grid" style="display:none;">
             <form class="card" id="order-form" autocomplete="off">
                 <button type="button" class="back-link" onclick="showView('landing')">→ رجوع</button>
+                <div class="form-head"><div class="pg-ico">📝</div><h2>تسجيل طلب جديد</h2><p>املا البيانات دي في دقيقة وفريق StudyPro هيراجع طلبك فورًا.</p></div>
+                <div class="fs-title first"><span class="n">1</span>بياناتك<small>متسجلة من حسابك</small></div>
                 <div class="row2">
                     <div class="field">
                         <label>الاسم بالكامل <span class="req">*</span></label>
@@ -1026,12 +1121,14 @@
                         <input type="email" id="f-email" placeholder="name@email.com" required readonly>
                     </div>
                 </div>
+                <div class="fs-title"><span class="n">2</span>تفاصيل الطلب</div>
                 <div class="field">
                     <label>الخدمة المطلوبة <span class="req">*</span></label>
                     <select id="f-service" required>
                         <option value="" disabled selected>-- اختر الخدمة --</option>
                     </select>
                 </div>
+                <div class="fs-title"><span class="n">3</span>الدفع</div>
                 <div class="field">
                     <label> طريقة الدفع التي تفضلها  <span class="req">*</span></label>
                     <select id="f-payment" required>
@@ -1060,6 +1157,7 @@
                 </div>
                 <button type="submit" class="submit-btn" id="submit-btn">إرسال الطلب</button>
                 <p class="hint">هيوصل طلبك لفريق StudyPro ويتراجع أول بأول.</p>
+                <div class="trust-row"><span>🔒 بياناتك محمية</span><span>⚡ مراجعة سريعة</span><span>💬 متابعة لحد التسليم</span></div>
             </form>
 
             <div class="ticket-shell">
@@ -1087,6 +1185,7 @@
 
         <div id="lookup-view" class="lookup-card" style="display:none;">
             <button type="button" class="back-link" onclick="showView('landing')">→ رجوع</button>
+            <div class="pg-ico">🔍</div>
             <h2 id="lookup-title">استعلام واستلام الطلب</h2>
             <p class="sub" id="lookup-sub">اختار اللي عايز تعمله دلوقتي</p>
 
@@ -1125,8 +1224,10 @@
 
         <div id="payment-view" class="lookup-card" style="display:none;">
             <button type="button" class="back-link" onclick="showView('landing')">→ رجوع</button>
+            <div class="pg-ico">💳</div>
             <h2>الحصول على لينك الدفع</h2>
             <p class="sub">اكتب كود الطلب (زي ST0001) اللي وصلك بعد التسجيل عشان تجيب لينك الدفع بتاع طلبك</p>
+            <div class="mini-steps"><span><b>1</b>اكتب الكود</span><i>‹</i><span><b>2</b>اعرض اللينك</span><i>‹</i><span><b>3</b>ادفع بأمان</span></div>
             <div class="lookup-row">
                 <div class="input-clear-wrap">
                     <input type="text" id="payment-code" placeholder="مثال: ST0001">
@@ -1139,10 +1240,11 @@
 
         <div id="rating-view" class="rating-card" style="display:none;">
             <button type="button" class="back-link" onclick="showView('landing')">→ رجوع</button>
+            <div class="pg-ico">⭐</div>
             <h2>قيّم خدمتنا</h2>
             <p class="sub">رأيك بيهمنا وبيساعدنا نطوّر خدمتنا.</p>
 
-            <div class="q-block">
+            <div class="q-block star-wrap">
                 <span class="q-label">قيّم تجربتك الكلية معانا <span class="req" style="color:var(--danger);">*</span></span>
                 <div class="star-picker" id="star-picker">
                     <span class="star" data-value="1">★</span>
@@ -1151,6 +1253,7 @@
                     <span class="star" data-value="4">★</span>
                     <span class="star" data-value="5">★</span>
                 </div>
+                <div class="star-caption" id="star-caption"></div>
             </div>
 
             <form id="rating-form" autocomplete="off">
@@ -1416,16 +1519,27 @@
     const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|TikTok|Snapchat|Twitter|; wv\)/i.test(navigator.userAgent || '');
     const FORCE_GATE = /[?&]forcegate=1/.test(location.search);   // للتجربة على الكمبيوتر بس
     function gateInstalledBefore(){ try{ return localStorage.getItem(INSTALLED_KEY) === '1'; }catch(e){ return false; } }
+    // ===== مكافأة تنزيل التطبيق + تفعيل الإشعارات =====
+    const APP_REWARD = 50;            // عدد العملات
+    const REQUIRE_NOTIF = true;       // خليها false لو عايز الإشعارات اختيارية
+    let gateCelebrate = 0, rewardBusy = false, appSyncedFor = null;
+    const rewardKey = () => 'studypro_app_reward_' + (currentStudent ? currentStudent.id : '');
+    function rewardClaimed(){ try{ return localStorage.getItem(rewardKey()) === '1'; }catch(e){ return false; } }
+    function appNeedsNotif(){ return REQUIRE_NOTIF && pushReady() && Notification.permission !== 'granted'; }
+    function appPlatform(){ const ua = navigator.userAgent || ''; return /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : 'Desktop'; }
     function gateShouldShow(){
         if (!currentStudent) return false;
-        if (isStandaloneMode()) return false;                  // شغّال كتطبيق → تمام
-        return FORCE_GATE || isMobileDevice();
+        if (gateCelebrate) return true;
+        if (!(FORCE_GATE || isMobileDevice())) return false;
+        if (!isStandaloneMode()) return true;                  // لسه في المتصفح → لازم ينزّل التطبيق
+        return appNeedsNotif();                                // شغّال كتطبيق → لازم يفعّل الإشعارات
     }
     function gateSteps(list){
         const box = document.getElementById('ig-steps'), ol = document.getElementById('ig-steps-list');
         ol.innerHTML = ''; (list || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
         box.classList.toggle('show', !!(list && list.length));
     }
+    function setCheck(id, done){ const li = document.getElementById(id); if (li) li.classList.toggle('done', !!done); }
     function renderGate(){
         const ov = document.getElementById('install-gate'); if (!ov) return;
         const show = gateShouldShow();
@@ -1436,29 +1550,152 @@
         const isIOS = /iphone|ipad|ipod/i.test(ua);
         const btn = document.getElementById('ig-btn'), txt = document.getElementById('ig-text'),
               note = document.getElementById('ig-note'), title = document.getElementById('ig-title'),
-              copy = document.getElementById('ig-copy');
-        copy.style.display = 'none'; gateSteps(null); note.textContent = '';
+              copy = document.getElementById('ig-copy'), rc = document.getElementById('ig-recheck'),
+              rw = document.getElementById('ig-reward'), ck = document.getElementById('ig-check');
+        copy.style.display = 'none'; rc.style.display = 'none'; gateSteps(null); note.textContent = '';
+        const standalone = isStandaloneMode(), claimed = rewardClaimed();
+        rw.style.display = claimed ? 'none' : '';
+        ck.style.display = claimed ? 'none' : '';
+        setCheck('igc-install', standalone || gateInstalledBefore());
+        setCheck('igc-notif', pushReady() && Notification.permission === 'granted');
+        btn.style.display = '';
+        if (gateCelebrate){
+            rw.style.display = 'none'; ck.style.display = 'none'; btn.style.display = 'none';
+            title.innerHTML = '<div class="ig-party">🎉</div>مبروك!';
+            txt.innerHTML = 'اتضاف <b class="ig-ok">' + gateCelebrate + ' Coins</b> لرصيدك. استمتع باستخدام StudyPro.';
+            return;
+        }
+        // الخطوة 2: التطبيق متنزّل وشغّال → الإشعارات
+        if (standalone){
+            title.textContent = claimed ? 'فعّل الإشعارات عشان تكمّل' : 'فاضل خطوة واحدة: فعّل الإشعارات';
+            if (pushReady() && Notification.permission === 'denied'){
+                txt.textContent = 'الإشعارات متقفلة على جهازك. فعّلها من الإعدادات وارجع هنا' + (claimed ? '.' : ' وهتاخد ' + APP_REWARD + ' Coins.');
+                gateSteps(isIOS
+                    ? ['افتح إعدادات الموبايل ← الإشعارات', 'اختار StudyPro', 'فعّل \"السماح بالإشعارات\" وارجع هنا وادوس \"تحقّق تاني\"']
+                    : ['افتح إعدادات الموبايل ← التطبيقات ← StudyPro', 'ادخل على \"الإشعارات\"', 'فعّلها وارجع هنا وادوس \"تحقّق تاني\"']);
+                btn.style.display = 'none'; rc.style.display = '';
+                return;
+            }
+            txt.textContent = claimed ? 'هيوصلك إشعار على موبايلك أول ما حالة طلبك تتغير.' : 'فعّل الإشعارات وهتاخد ' + APP_REWARD + ' Coins هدية فورية في رصيدك، وهيوصلك إشعار أول ما حالة طلبك تتغير.';
+            btn.textContent = '🔔 فعّل الإشعارات'; btn.onclick = gateEnableClick;
+            return;
+        }
+        // الخطوة 1: تنزيل التطبيق
+        btn.onclick = gateInstallClick;
+        const bonus = claimed ? '' : ' وفعّل الإشعارات واكسب ' + APP_REWARD + ' Coins';
         if (gateInstalledBefore()){
             title.textContent = 'التطبيق متنزّل عندك ✅';
-            txt.innerHTML = '<span class="ig-ok">افتح StudyPro من أيقونته على الشاشة الرئيسية</span> وكمّل منه. الموقع من المتصفح مش متاح بعد التنزيل.';
+            txt.innerHTML = '<span class="ig-ok">افتح StudyPro من أيقونته على الشاشة الرئيسية</span>' + (claimed ? ' وكمّل منه.' : ' وفعّل الإشعارات هناك واستلم ' + APP_REWARD + ' Coins.') + ' الموقع من المتصفح مش متاح بعد التنزيل.';
             btn.style.display = 'none';
             return;
         }
         title.textContent = 'لازم تنزّل التطبيق الأول';
-        btn.style.display = '';
         if (IN_APP_BROWSER){
             txt.textContent = 'إنت فاتح الرابط من جوه تطبيق تاني (فيسبوك / انستجرام..) وده مش بيسمح بالتنزيل. افتح الرابط من ' + (isIOS ? 'Safari' : 'Chrome') + ' وبعدين نزّل التطبيق.';
             btn.style.display = 'none'; copy.style.display = '';
             return;
         }
-        txt.textContent = 'عشان تكمّل وتستخدم StudyPro، نزّل التطبيق على موبايلك. بياخد ثواني ومش بيحتل مساحة.';
+        txt.textContent = 'عشان تكمّل وتستخدم StudyPro، نزّل التطبيق على موبايلك' + bonus + '. بياخد ثواني ومش بيحتل مساحة.';
         if (isIOS){
             btn.textContent = 'إزاي أنزّل التطبيق؟';
-            gateSteps(['دوس على زرار المشاركة ⬆️ اللي تحت في Safari', 'اسحب لتحت وادوس "إضافة إلى الشاشة الرئيسية"', 'دوس "إضافة"، وبعدين افتح التطبيق من الشاشة الرئيسية']);
-            note.textContent = 'مهم: بعد ما تفتح التطبيق هتسجّل دخولك مرة واحدة تاني.';
+            gateSteps(['دوس على زرار المشاركة ⬆️ اللي تحت في Safari', 'اسحب لتحت وادوس \"إضافة إلى الشاشة الرئيسية\"', 'دوس \"إضافة\"، وبعدين افتح التطبيق من الشاشة الرئيسية']);
+            note.textContent = 'مهم: بعد ما تفتح التطبيق هتسجّل دخولك مرة واحدة تاني، وبعدها فعّل الإشعارات.';
         } else {
-            btn.textContent = deferredInstallPrompt ? '⬇️ نزّل التطبيق' : '⬇️ نزّل التطبيق';
+            btn.textContent = '⬇️ نزّل التطبيق';
         }
+    }
+    // الإشعارات من داخل الشاشة الإجبارية
+    async function gateEnableClick(){
+        const note = document.getElementById('ig-note');
+        if (!pushReady()){ if (note) note.textContent = 'الإشعارات مش مدعومة على الجهاز ده.'; return; }
+        let perm = Notification.permission;
+        if (perm === 'default'){ try{ perm = await Notification.requestPermission(); }catch(e){} }
+        if (perm !== 'granted'){ renderGate(); return; }
+        await gateAfterGranted(true);
+    }
+    async function gateAfterGranted(manual){
+        try{
+            const ok = await registerStudentPush(); pushRegisteredThisSession = true;
+            if (!ok) throw new Error('no token');
+            markNotifEnabled();
+            await claimAppReward();
+        }catch(e){
+            console.warn('gate push', e);
+            const note = document.getElementById('ig-note'); if (note && manual) note.textContent = 'مقدرناش نفعّل الإشعارات، اتأكد إن النت شغال وجرّب تاني.';
+            return;
+        }
+        renderGate();
+    }
+    function gateRecheck(){ if (pushReady() && Notification.permission === 'granted') gateAfterGranted(true); else renderGate(); }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || !currentStudent) return;
+        const ov = document.getElementById('install-gate');
+        if (ov && ov.classList.contains('show') && isStandaloneMode() && pushReady() && Notification.permission === 'granted') gateAfterGranted(false);
+    });
+
+    // حفظ حالة التطبيق في بيانات الطالب (عشان الأدمن يشوفها)
+    async function markAppInstalled(how){
+        if (!currentStudent) return;
+        try{
+            const ref = db.collection('students').doc(currentStudent.id), s = await ref.get();
+            if (!s.exists || s.data().appInstalled) return;
+            await ref.update({ appInstalled: true, appInstalledAt: new Date().toISOString(), appPlatform: appPlatform(), appInstallVia: how || 'standalone' });
+        }catch(e){ console.warn('markAppInstalled', e); }
+    }
+    function markNotifEnabled(){
+        if (!currentStudent) return;
+        const k = 'studypro_notif_marked_' + currentStudent.id;
+        try{ if (localStorage.getItem(k) === '1') return; }catch(e){}
+        db.collection('students').doc(currentStudent.id).update({ notifEnabled: true, notifEnabledAt: new Date().toISOString() })
+            .then(() => { try{ localStorage.setItem(k, '1'); }catch(e){} }).catch(() => {});
+    }
+    async function syncAppState(){
+        if (!currentStudent || appSyncedFor === currentStudent.id) return;
+        appSyncedFor = currentStudent.id;
+        try{
+            const ref = db.collection('students').doc(currentStudent.id), snap = await ref.get(); if (!snap.exists) return;
+            const s = snap.data(), patch = {};
+            if (s.appRewardAt){ try{ localStorage.setItem(rewardKey(), '1'); }catch(e){} renderGate(); }
+            if (isStandaloneMode()){
+                if (!s.appInstalled){ patch.appInstalled = true; patch.appInstalledAt = new Date().toISOString(); patch.appPlatform = appPlatform(); patch.appInstallVia = 'standalone'; }
+                patch.appLastOpen = new Date().toISOString();
+            }
+            if (Object.keys(patch).length) await ref.update(patch);
+        }catch(e){ console.warn('syncAppState', e); }
+    }
+    // منح الـ 50 عملة: مرة واحدة لكل طالب (وكمان لكل رقم تليفون)، بعد ما التطبيق يتثبّت والإشعارات تتفعّل
+    async function claimAppReward(){
+        if (rewardBusy || !currentStudent || !isStandaloneMode() || rewardClaimed()) return;
+        if (!pushReady() || Notification.permission !== 'granted') return;
+        rewardBusy = true;
+        try{
+            const FV = firebase.firestore.FieldValue, iso = () => new Date().toISOString();
+            const id = currentStudent.id, name = currentStudent.name || '', digits = String(currentStudent.phone || '').replace(/\D/g, '').slice(-10);
+            const sRef = db.collection('students').doc(id), cRef = db.collection('appRewards').doc(id),
+                  pRef = digits.length >= 9 ? db.collection('appRewards').doc('p_' + digits) : null;
+            const res = await db.runTransaction(async (tx) => {
+                const [s, c, p] = await Promise.all([tx.get(sRef), tx.get(cRef), pRef ? tx.get(pRef) : Promise.resolve(null)]);
+                if (!s.exists) return { r: 'none' };
+                const d = s.data();
+                if (d.appRewardAt || c.exists || (p && p.exists)) return { r: 'done' };
+                const bal = (d.coins || 0) + APP_REWARD, now = iso();
+                tx.set(cRef, { studentId: id, studentName: name, amount: APP_REWARD, at: now, platform: appPlatform() });
+                if (pRef) tx.set(pRef, { studentId: id, at: now });
+                tx.update(sRef, { coins: FV.increment(APP_REWARD), totalEarned: FV.increment(APP_REWARD), appRewardAt: now,
+                    appInstalled: true, appInstalledAt: d.appInstalledAt || now, appPlatform: d.appPlatform || appPlatform(),
+                    notifEnabled: true, notifEnabledAt: d.notifEnabledAt || now });
+                tx.set(db.collection('coinTx').doc(), { studentId: id, studentName: name, amount: APP_REWARD, type: 'app_install',
+                    reason: 'مكافأة تنزيل التطبيق وتفعيل الإشعارات', balanceAfter: bal, created: now, seen: true });
+                return { r: 'ok', bal: bal };
+            });
+            if (res.r === 'ok' || res.r === 'done'){ try{ localStorage.setItem(rewardKey(), '1'); }catch(e){} }
+            if (res.r === 'ok'){
+                document.querySelectorAll('.wc-bal').forEach((el) => el.textContent = res.bal);
+                gateCelebrate = APP_REWARD; renderGate();
+                setTimeout(() => { gateCelebrate = 0; renderGate(); showToast('🪙 اتضاف ' + APP_REWARD + ' Coins لرصيدك', 4500); }, 3200);
+            }
+        }catch(e){ console.warn('claimAppReward', e); }
+        finally{ rewardBusy = false; }
     }
     async function gateInstallClick(){
         if (deferredInstallPrompt){
@@ -1482,6 +1719,7 @@
     window.addEventListener('beforeinstallprompt', () => { try{ renderGate(); }catch(e){} });
     window.addEventListener('appinstalled', () => {
         try{ localStorage.setItem(INSTALLED_KEY, '1'); }catch(e){}
+        try{ markAppInstalled('browser'); }catch(e){}
         try{ renderGate(); }catch(e){}
     });
     try{ window.matchMedia('(display-mode: standalone)').addEventListener('change', () => { renderGate(); try{ onStudentContext(); }catch(e){} }); }catch(e){}
@@ -1593,7 +1831,7 @@
         try{ perm = await Notification.requestPermission(); }catch(e){}
         hidePushAsk();
         if (perm === 'granted'){
-            try{ await registerStudentPush(); pushRegisteredThisSession = true; showToast('تم تفعيل الإشعارات ✅'); }
+            try{ await registerStudentPush(); pushRegisteredThisSession = true; markNotifEnabled(); claimAppReward(); showToast('تم تفعيل الإشعارات ✅'); }
             catch(e){ console.warn('push register', e); showToast('مقدرناش نفعّل الإشعارات، جرّب تاني'); }
         } else { showToast('محتاج تسمح بالإشعارات من إعدادات الموبايل'); }
         paintPushBox();
@@ -1603,7 +1841,7 @@
     function maybeAskPush(){
         if (!pushReady() || !currentStudent || gateShouldShow()) return;
         if (Notification.permission === 'granted'){
-            if (!pushRegisteredThisSession){ pushRegisteredThisSession = true; registerStudentPush().catch((e) => console.warn('push register', e)); }
+            if (!pushRegisteredThisSession){ pushRegisteredThisSession = true; registerStudentPush().then((ok) => { if (ok){ markNotifEnabled(); claimAppReward(); } }).catch((e) => console.warn('push register', e)); }
             return;
         }
         if (Notification.permission !== 'default') return;
@@ -1619,8 +1857,8 @@
         }catch(e){}
     }
     function onStudentContext(){
-        if (currentStudent){ startNotifications(); maybeAskPush(); }
-        else { stopNotifications(); forgetPushToken(); hidePushAsk(); pushRegisteredThisSession = false; }
+        if (currentStudent){ startNotifications(); maybeAskPush(); syncAppState(); }
+        else { stopNotifications(); forgetPushToken(); hidePushAsk(); pushRegisteredThisSession = false; appSyncedFor = null; }
     }
 
     function showToast(msg, duration){
@@ -3439,5 +3677,14 @@ applyTheme();
 })();
 </script>
 
+<script>
+(function(){
+  var L={1:'ضعيف 😞',2:'مش كويس 😕',3:'عادي 🙂',4:'كويس جدًا 😊',5:'ممتاز! 🤩'};
+  var p=document.getElementById('star-picker'),c=document.getElementById('star-caption');
+  if(!p||!c) return;
+  p.addEventListener('click',function(e){var t=e.target.closest('.star'); if(t) c.textContent=L[t.getAttribute('data-value')]||'';});
+  var f=document.getElementById('rating-form'); if(f) f.addEventListener('reset',function(){c.textContent='';});
+})();
+</script>
 </body>
     </html>
