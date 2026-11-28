@@ -1038,6 +1038,12 @@
     .wh-res button{ margin-top:10px; border:none; border-radius:12px; padding:11px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; background:var(--teal-500); color:#06231f; }
     .wh-timer{ font-family:var(--font-mono); font-size:22px; font-weight:800; color:var(--ink-900); direction:ltr; }
     .wh-tag{ display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; margin-bottom:8px; }
+    .np-diagbtn{ width:100%; margin-top:8px; border:1px dashed var(--border); background:transparent; color:var(--ink-500); border-radius:10px; padding:8px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+    .np-diag{ font-size:12.5px; line-height:2; color:var(--ink-700); text-align:right; }
+    .np-diag:not(:empty){ margin-top:8px; padding:10px 12px; background:var(--paper); border:1px solid var(--border); border-radius:12px; }
+    .np-err{ color:var(--danger); word-break:break-all; direction:ltr; text-align:left; font-size:11.5px; }
+    .np-diagrow{ display:flex; gap:8px; margin-top:8px; }
+    .np-diagrow button{ flex:1; border:none; border-radius:10px; padding:9px 6px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; background:var(--teal-500); color:#06231f; }
     .remember-row{ display:flex; align-items:center; gap:8px; margin:2px 0 14px; font-size:13px; font-weight:700; color:var(--ink-700); cursor:pointer; user-select:none; }
     .remember-row input{ width:18px; height:18px; margin:0; accent-color:var(--teal-500); cursor:pointer; }
     .wl-hero .bal small.wl-egp{ font-size:12px; font-weight:700; color:#d1fae5; opacity:.95; margin-inline-start:4px; font-family:inherit; }
@@ -1945,9 +1951,42 @@
     function paintPushBox(){
         const box = document.getElementById('np-push'); if (!box) return;
         if (!pushReady()){ box.innerHTML = ''; return; }
-        if (Notification.permission === 'granted') box.innerHTML = '';
-        else if (Notification.permission === 'denied') box.innerHTML = '<div class="np-hint">إشعارات الموبايل متقفلة. فعّلها من إعدادات التطبيق/المتصفح على موبايلك وبعدين ارجع هنا.</div>';
-        else box.innerHTML = '<button type="button" class="np-pbtn" onclick="enablePushClick()">🔔 فعّل إشعارات الموبايل</button>';
+        let h = '';
+        if (Notification.permission === 'denied') h = '<div class="np-hint">إشعارات الموبايل متقفلة. فعّلها من إعدادات التطبيق/المتصفح على موبايلك وبعدين ارجع هنا.</div>';
+        else if (Notification.permission !== 'granted') h = '<button type="button" class="np-pbtn" onclick="enablePushClick()">🔔 فعّل إشعارات الموبايل</button>';
+        h += '<button type="button" class="np-diagbtn" onclick="pushDiagRun()">🔧 فحص إشعارات الموبايل</button><div id="np-diag" class="np-diag"></div>';
+        box.innerHTML = h;
+    }
+    async function pushDiagRun(){
+        const box = document.getElementById('np-diag'); if (!box) return;
+        box.innerHTML = 'بنفحص...';
+        const row = (ok, t) => '<div>' + (ok ? '✅ ' : '❌ ') + t + '</div>';
+        let reg = null, sub = null, tok = '';
+        try{ reg = await navigator.serviceWorker.getRegistration(); }catch(e){}
+        try{ sub = reg ? await reg.pushManager.getSubscription() : null; }catch(e){}
+        try{ tok = localStorage.getItem(PUSH_TOKEN_KEY) || ''; }catch(e){}
+        const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+        box.innerHTML = row(perm === 'granted', 'إذن الإشعارات: ' + perm) +
+            row(isStandaloneMode(), 'بيشتغل كتطبيق مثبّت: ' + (isStandaloneMode() ? 'أه' : 'لأ (على iPhone لازم يتثبّت)')) +
+            row(!!(reg && reg.active), 'Service Worker: ' + (reg && reg.active ? 'شغال' : 'مش شغال')) +
+            row(!!sub, 'اشتراك الجهاز: ' + (sub ? 'موجود' : 'مش موجود')) +
+            row(!!tok, 'توكن الجهاز عند السيرفر: ' + (tok ? 'متسجّل (' + tok.slice(-6) + ')' : 'مش متسجّل')) +
+            (window.__pushErr ? '<div class="np-err">آخر خطأ: ' + nEsc(window.__pushErr) + '</div>' : '') +
+            '<div class="np-diagrow"><button type="button" onclick="pushDiagLocal()">إشعار تجريبي من الجهاز</button><button type="button" onclick="pushDiagRegister()">إعادة تسجيل الجهاز</button></div>';
+    }
+    async function pushDiagLocal(){
+        try{
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification('StudyPro', { body: 'ده إشعار تجريبي من جهازك 🔔', icon: 'icons/icon-192.png', dir: 'rtl', lang: 'ar', tag: 'diag' });
+            showToast('اتبعت إشعار تجريبي، شوفه في شريط الإشعارات');
+        }catch(e){ showToast('الجهاز مش راضي يعرض إشعارات: ' + (e && e.message || e), 5000); }
+    }
+    async function pushDiagRegister(){
+        window.__pushErr = '';
+        showToast('بنسجّل الجهاز...');
+        try{ const ok = await registerStudentPush(); pushRegisteredThisSession = !!ok; showToast(ok ? 'اتسجّل الجهاز ✅' : 'مقدرناش نسجّل الجهاز (لسه مفيش جلسة دخول أو إذن)', 4500); }
+        catch(e){ window.__pushErr = String(e && (e.code || e.message || e)); showToast('فشل تسجيل الجهاز', 4500); }
+        pushDiagRun();
     }
     function openNotifPanel(){
         npUnreadIds = unreadNotifs().map((n) => n.id);
@@ -1978,7 +2017,7 @@
                 const reg = await navigator.serviceWorker.ready;
                 const t = await firebase.messaging().getToken({ vapidKey: PUSH_CONFIG.vapidKey, serviceWorkerRegistration: reg });
                 if (t) return t;
-            }catch(e){ last = e; console.warn('getToken attempt ' + (i + 1), e && (e.code || e.message || e)); }
+            }catch(e){ last = e; window.__pushErr = String(e && (e.code || e.message || e)); console.warn('getToken attempt ' + (i + 1), window.__pushErr); }
             await sleep(1500 * (i + 1));
         }
         if (last) throw last;
