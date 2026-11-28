@@ -1006,6 +1006,37 @@
     .mg-done{ width:100%; border:none; border-radius:13px; padding:14px; font-family:inherit; font-weight:800; font-size:15px; cursor:pointer; background:var(--ink-900); color:var(--surface); }
     .mg-done:disabled{ opacity:.35; cursor:not-allowed; }
     .mg-note{ font-size:11.5px; color:var(--ink-500); margin-top:10px; line-height:1.7; }
+
+    /* ================= Coins info (i) + Lucky wheel ================= */
+    .info-i{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; margin-inline-start:8px; border-radius:50%; border:1.5px solid var(--teal-500); background:var(--teal-50); color:var(--teal-600); font-family:Georgia,serif; font-style:italic; font-weight:800; font-size:14px; cursor:pointer; vertical-align:middle; padding:0; line-height:1; }
+    .info-i:hover{ background:var(--teal-500); color:#06231f; }
+    .wl-wheel{ position:relative; z-index:1; width:100%; margin-top:12px; border:none; border-radius:14px; padding:12px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; color:#3b2a00; background:linear-gradient(135deg,#fde68a,#f59e0b); box-shadow:0 8px 18px rgba(245,158,11,.35); display:flex; align-items:center; justify-content:center; gap:8px; }
+    .wl-wheel small{ font-weight:700; font-size:11.5px; opacity:.8; }
+    .cc-btn.wheel{ background:linear-gradient(135deg,#fde68a,#f59e0b); color:#3b2a00; box-shadow:0 6px 14px rgba(245,158,11,.3); }
+    .cc-btn.ghost{ background:var(--surface); color:var(--teal-600); border:1.5px solid var(--teal-500); box-shadow:none; padding:10px 14px; }
+    .sp-ov{ display:none; position:fixed; inset:0; z-index:2200; background:rgba(6,19,15,.62); backdrop-filter:blur(3px); overflow-y:auto; padding:16px 12px; align-items:flex-start; justify-content:center; }
+    .sp-ov.show{ display:flex; }
+    .sp-card{ position:relative; width:100%; max-width:440px; margin:auto; background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:24px 20px 20px; box-shadow:0 24px 60px rgba(0,0,0,.35); text-align:center; }
+    .sp-x{ position:absolute; top:12px; inset-inline-start:12px; width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--paper); color:var(--ink-700); cursor:pointer; font-size:14px; }
+    .sp-card h2{ font-size:20px; color:var(--ink-900); margin:0 0 4px; }
+    .sp-card .sp-sub{ font-size:12.5px; color:var(--ink-500); line-height:1.8; margin:0 0 14px; }
+    .ci-list{ list-style:none; padding:0; margin:0 0 6px; text-align:right; display:flex; flex-direction:column; gap:10px; }
+    .ci-list li{ display:flex; gap:10px; align-items:flex-start; background:var(--paper); border:1px solid var(--border); border-radius:14px; padding:10px 12px; }
+    .ci-list li i{ flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:var(--teal-50); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:17px; }
+    .ci-list b{ display:block; font-size:13.5px; color:var(--ink-900); } .ci-list small{ display:block; font-size:12px; color:var(--ink-500); line-height:1.7; margin-top:1px; }
+    .wh-stage{ position:relative; width:min(78vw,300px); aspect-ratio:1; margin:6px auto 14px; }
+    .wh-disc{ width:100%; height:100%; border-radius:50%; box-shadow:0 10px 30px rgba(0,0,0,.28), 0 0 0 6px #f59e0b, 0 0 0 9px rgba(245,158,11,.25); transition:transform 5.2s cubic-bezier(.12,.72,.1,1); }
+    .wh-disc svg{ width:100%; height:100%; display:block; }
+    .wh-pointer{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-top:26px solid #ef4444; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); z-index:3; }
+    .wh-hub{ position:absolute; top:50%; left:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%; background:#fff; border:4px solid #f59e0b; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:2; box-shadow:0 4px 10px rgba(0,0,0,.25); }
+    .wh-btn{ width:100%; border:none; border-radius:14px; padding:14px; font-family:inherit; font-weight:800; font-size:16px; cursor:pointer; color:#3b2a00; background:linear-gradient(135deg,#fde68a,#f59e0b); box-shadow:0 10px 22px rgba(245,158,11,.35); }
+    .wh-btn:disabled{ opacity:.55; cursor:not-allowed; box-shadow:none; }
+    .wh-res{ margin-top:14px; border-radius:16px; padding:14px; font-size:14px; font-weight:800; line-height:1.8; color:var(--ink-900); background:var(--teal-50); border:1px solid color-mix(in srgb,var(--teal-500) 35%,var(--border)); }
+    .wh-res.luck{ background:var(--surface-2); border-color:var(--border); }
+    .wh-res .big{ display:block; font-size:22px; color:var(--teal-600); }
+    .wh-res button{ margin-top:10px; border:none; border-radius:12px; padding:11px 16px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; background:var(--teal-500); color:#06231f; }
+    .wh-timer{ font-family:var(--font-mono); font-size:22px; font-weight:800; color:var(--ink-900); direction:ltr; }
+    .wh-tag{ display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; background:#fef3c7; color:#92400e; margin-bottom:8px; }
 </style>
     </head>
     <body>
@@ -1163,6 +1194,8 @@
             <div class="cc-ic">🪙</div>
             <div class="cc-tx"><b>اكسب Coins مع StudyPro</b><div>رصيدك الحالي: <b class="wc-bal">0</b> Coins — شارك رابطك مع أصدقائك واستبدل عملاتك بخصومات.</div></div>
             <button type="button" class="cc-btn" onclick="openWallet()">شارك الآن / المكافآت</button>
+            <button type="button" class="cc-btn wheel" onclick="openWheel()">🎡 عجلة الحظ</button>
+            <button type="button" class="info-i" onclick="coinInfoOpen()" aria-label="إيه هي العملات؟" title="إيه هي العملات؟">i</button>
         </div>
             <div class="dash" id="dash">
                 <h2>مرحبًا، <span id="dash-name"></span> 👋</h2>
@@ -3677,7 +3710,7 @@ applyTheme();
     window.openWallet = function(){ showView('wallet'); };
     window.loadWallet = async function(){
         const pane = document.getElementById('wallet-pane');
-        const head = '<div class="pane-h"><h3>🪙 محفظة العملات</h3></div>';
+        const head = '<div class="pane-h"><h3>🪙 محفظة العملات<button type="button" class="info-i" onclick="coinInfoOpen()" aria-label="إيه هي العملات؟" title="إيه هي العملات؟">i</button></h3></div>';
         pane.innerHTML = head + '<div class="wl-skel"></div>';
         try{
             const id = currentStudent.id;
@@ -3694,7 +3727,8 @@ applyTheme();
             const txHtml = txs.map(t => `<div class="wl-tx"><span class="amt ${t.amount >= 0 ? 'p' : 'n'}">${t.amount >= 0 ? '+' : ''}${t.amount}</span><span class="nm">${esc(t.reason || '')}<small>${new Date(t.created).toLocaleDateString('en-GB')} • الرصيد بعدها ${t.balanceAfter ?? ''}</small></span></div>`).join('');
             pane.innerHTML = head + `
               <div class="wl-hero"><div class="lbl">رصيدك الحالي</div><div class="bal"><b>${co}</b><small>Coins</small></div>
-                <div class="wl-chips"><span>اكتسبت<b>${s.totalEarned || 0}</b></span><span>استخدمت<b>${s.totalSpent || 0}</b></span></div></div>
+                <div class="wl-chips"><span>اكتسبت<b>${s.totalEarned || 0}</b></span><span>استخدمت<b>${s.totalSpent || 0}</b></span></div>
+                <button type="button" class="wl-wheel" onclick="openWheel()">🎡 عجلة الحظ <small>لفة كل 24 ساعة</small></button></div>
               <div class="wl-sec"><h4><span class="ic">🤝</span>ادعُ أصدقاءك واكسب Coins</h4>
                 ${W.camps.length ? `<div class="wl-card">${sel}<div class="wl-desc" id="wl-desc"></div>
                   <div class="wl-linkrow"><input type="text" id="wl-link" readonly dir="ltr" onclick="this.select()"><button type="button" class="wl-copy" onclick="walShare('copy')">📋 نسخ</button></div>
@@ -3841,6 +3875,168 @@ applyTheme();
     hide(); showToast('شكرًا! هنراجع طلبك ونرد عليك قريب 💚', 4500);
   };
   try{ maybeShowMsgGate(); }catch(e){}
+})();
+</script>
+<script>
+/* ===== عجلة الحظ + شرح العملات ===== */
+(function(){
+  var FV=firebase.firestore.FieldValue, iso=function(){return new Date().toISOString();};
+  var COOLDOWN=24*3600*1000, WHEEL_DISCOUNT=30 /* جنيه */, DISCOUNT_DAYS=30;
+  // الاحتمالات (w) تقدر تغيّرها: مجموعها مش لازم يبقى 100
+  var W1=[
+    {k:'c20',label:'20',sub:'Coins',coins:20,w:30,color:'#10B981'},
+    {k:'c35',label:'35',sub:'Coins',coins:35,w:25,color:'#F59E0B'},
+    {k:'c65',label:'65',sub:'Coins',coins:65,w:10,color:'#3B82F6'},
+    {k:'luck',label:'حظ أوفر',sub:'المرة الجاية',w:25,color:'#64748B'},
+    {k:'gift',label:'مفاجأة',sub:'🎁 هدية',w:10,color:'#EC4899'}
+  ];
+  var W2=[
+    {k:'x2',label:'×2',sub:'ضعف الكوينز',w:30,color:'#8B5CF6'},
+    {k:'disc',label:'كود خصم',sub:'على أي خدمة',w:30,color:'#10B981'},
+    {k:'c150',label:'150',sub:'Coins',coins:150,w:25,color:'#F59E0B'},
+    {k:'c250',label:'250',sub:'Coins',coins:250,w:15,color:'#EF4444'}
+  ];
+  var st={phase:1,rot:0,busy:false,timer:null,last:0,pending:false};
+  function $(id){return document.getElementById(id);}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+  function rnd(n){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint32Array(n);crypto.getRandomValues(b);return Array.from(b,function(x){return a[x%a.length];}).join('');}
+  function pick(list){var t=list.reduce(function(s,x){return s+x.w;},0),r=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*t,i;for(i=0;i<list.length;i++){r-=list[i].w;if(r<0)return i;}return list.length-1;}
+  function wrap(id,html){var o=$(id);if(!o){o=document.createElement('div');o.id=id;o.className='sp-ov';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)close(id);});}o.innerHTML=html;o.classList.add('show');return o;}
+  function close(id){var o=$(id);if(o)o.classList.remove('show');if(id==='wheel-ov'&&st.timer){clearInterval(st.timer);st.timer=null;}}
+  window.spClose=close;
+
+  /* ---------- شرح العملات ---------- */
+  window.coinInfoOpen=function(){
+    wrap('coin-info','<div class="sp-card"><button class="sp-x" onclick="spClose(\'coin-info\')" aria-label="إغلاق">✕</button>'+
+      '<div class="pg-ico">🪙</div><h2>إيه هي العملات (Coins)؟</h2>'+
+      '<p class="sp-sub">العملات هي مكافآت من StudyPro بتفضل في حسابك وتقدر تستبدلها بخصومات على طلباتك.</p>'+
+      '<ul class="ci-list">'+
+      '<li><i>📦</i><div><b>مع كل طلب جديد</b><small>لما طلبك يتقبل، الإدارة بتضيف لحسابك كوينز، وبيجيلك إشعار بالإضافة.</small></div></li>'+
+      '<li><i>💚</i><div><b>تعويض لو طلبك اترفض</b><small>لو طلبك اترفض لأي ظرف أو بسبب ضغط الشغل، بنعوّضك بكوينز في حسابك.</small></div></li>'+
+      '<li><i>🎡</i><div><b>عجلة الحظ كل 24 ساعة</b><small>لف العجلة مرة كل يوم واكسب 20 أو 35 أو 65 كوينز، أو مفاجآت زي كود خصم أو 150 و250 كوينز.</small></div></li>'+
+      '<li><i>🤝</i><div><b>دعوة الأصدقاء</b><small>ادعُ أصحابك بلينك الدعوة واكسب كوينز عن كل دعوة ناجحة.</small></div></li>'+
+      '<li><i>🎁</i><div><b>استبدلها بخصومات</b><small>من قسم "المكافآت المتاحة" في المحفظة، بتحوّل كوينزك لكود خصم على طلباتك.</small></div></li>'+
+      '</ul></div>');
+  };
+
+  /* ---------- العجلة ---------- */
+  function segPath(i,n,r){var a=360/n,t1=(i*a)*Math.PI/180,t2=((i+1)*a)*Math.PI/180;
+    function pt(t){return (150+r*Math.sin(t)).toFixed(2)+' '+(150-r*Math.cos(t)).toFixed(2);}
+    return 'M150 150 L'+pt(t1)+' A'+r+' '+r+' 0 0 1 '+pt(t2)+' Z';}
+  function wheelSvg(list){
+    var n=list.length,a=360/n,s='<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">';
+    list.forEach(function(x,i){
+      var c=i*a+a/2;
+      s+='<path d="'+segPath(i,n,146)+'" fill="'+x.color+'" stroke="#fff" stroke-width="2.5"/>';
+      s+='<g transform="rotate('+c+' 150 150)"><text x="150" y="58" text-anchor="middle" fill="#fff" font-weight="800" font-size="'+(x.label.length>5?15:23)+'" font-family="Cairo,Tajawal,sans-serif">'+esc(x.label)+'</text>'+
+         '<text x="150" y="78" text-anchor="middle" fill="#fff" fill-opacity=".92" font-weight="700" font-size="11.5" font-family="Cairo,Tajawal,sans-serif">'+esc(x.sub||'')+'</text></g>';
+    });
+    return s+'</svg>';
+  }
+  function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s=s%60;return [h,m,s].map(function(v){return String(v).padStart(2,'0');}).join(':');}
+  function render(){
+    var list=st.phase===2?W2:W1;
+    wrap('wheel-ov','<div class="sp-card"><button class="sp-x" onclick="spClose(\'wheel-ov\')" aria-label="إغلاق">✕</button>'+
+      '<h2>🎡 عجلة الحظ</h2>'+
+      '<p class="sp-sub" id="wh-sub"></p>'+
+      '<div class="wh-stage"><div class="wh-pointer"></div><div class="wh-disc" id="wh-disc" style="transform:rotate('+st.rot+'deg)">'+wheelSvg(list)+'</div><div class="wh-hub">'+(st.phase===2?'🎁':'🪙')+'</div></div>'+
+      '<button type="button" class="wh-btn" id="wh-btn" onclick="spinWheel()">لف العجلة</button>'+
+      '<div id="wh-out"></div></div>');
+    tick();
+  }
+  function tick(){
+    var sub=$('wh-sub'),btn=$('wh-btn'); if(!sub||!btn) return;
+    if(st.timer){clearInterval(st.timer);st.timer=null;}
+    if(st.phase===2){ sub.innerHTML='<span class="wh-tag">🎁 عجلة المفاجآت</span><br>مبروك! لف العجلة التانية واكسب هدية.'; btn.disabled=st.busy; btn.textContent='لف عجلة المفاجآت'; return; }
+    var left=st.last+COOLDOWN-Date.now();
+    if(left>0){
+      sub.innerHTML='تقدر تلف العجلة تاني بعد:<div class="wh-timer" id="wh-timer">'+fmt(left)+'</div>';
+      btn.disabled=true; btn.textContent='استنى لحد ما الوقت يخلص';
+      st.timer=setInterval(function(){var l=st.last+COOLDOWN-Date.now(),t=$('wh-timer');if(l<=0){clearInterval(st.timer);st.timer=null;tick();}else if(t)t.textContent=fmt(l);},1000);
+    } else { sub.textContent='لف العجلة مرة كل 24 ساعة واكسب كوينز أو مفاجآت.'; btn.disabled=st.busy; btn.textContent='لف العجلة'; }
+  }
+  window.openWheel=async function(){
+    if(typeof currentStudent==='undefined'||!currentStudent){ showToast('سجّل دخولك الأول'); return; }
+    try{
+      var d=await db.collection('students').doc(currentStudent.id).get(), s=d.data()||{};
+      st.last=s.lastSpinAt?new Date(s.lastSpinAt).getTime():0; st.pending=!!s.surprisePending; st.phase=st.pending?2:1; st.rot=0; st.busy=false;
+      render();
+    }catch(e){ console.error(e); showToast('مقدرناش نفتح العجلة، جرب تاني'); }
+  };
+
+  async function commit(list,idx){
+    var seg=list[idx],id=currentStudent.id,name=currentStudent.name||'',sRef=db.collection('students').doc(id);
+    for(var attempt=0;attempt<4;attempt++){
+      var code='SP-REWARD-'+rnd(5),dRef=db.collection('redemptions').doc(code);
+      var res=await db.runTransaction(async function(tx){
+        var rs=await Promise.all([tx.get(sRef),tx.get(dRef)]),s=rs[0],dd=rs[1];
+        if(!s.exists) return {r:'none'};
+        var d=s.data(),now=iso(),bal=d.coins||0,upd={};
+        if(st.phase===1){
+          if(d.surprisePending) return {r:'pending'};
+          var last=d.lastSpinAt?new Date(d.lastSpinAt).getTime():0;
+          if(Date.now()-last<COOLDOWN) return {r:'cool',last:last};
+          upd.lastSpinAt=now;
+        } else {
+          if(!d.surprisePending) return {r:'nopending'};
+          upd.surprisePending=false;
+        }
+        var out={r:'ok',k:seg.k,bal:bal};
+        function logTx(amount,reason,balAfter){ tx.set(db.collection('coinTx').doc(),{studentId:id,studentName:name,amount:amount,type:'wheel',reason:reason,balanceAfter:balAfter,created:now,seen:true}); }
+        if(seg.coins){
+          var mult=d.doubleNext?2:1,amt=seg.coins*mult;
+          upd.coins=FV.increment(amt); upd.totalEarned=FV.increment(amt); if(d.doubleNext) upd.doubleNext=false;
+          logTx(amt,'عجلة الحظ: ربحت '+seg.coins+' Coins'+(mult===2?' (مضاعفة ×2)':''),bal+amt);
+          out.amt=amt; out.doubled=mult===2; out.bal=bal+amt;
+        } else if(seg.k==='luck'){
+          logTx(0,'عجلة الحظ: حظ أوفر المرة الجاية',bal);
+        } else if(seg.k==='gift'){
+          upd.surprisePending=true; logTx(0,'عجلة الحظ: ظهرت مفاجأة 🎁',bal);
+        } else if(seg.k==='x2'){
+          upd.doubleNext=true; logTx(0,'عجلة الحظ: ضعف أول كوينز تكسبها',bal);
+        } else if(seg.k==='disc'){
+          if(dd.exists) return {r:'retry'};
+          tx.set(dRef,{rewardId:'wheel',rewardName:'هدية عجلة الحظ',studentId:id,studentName:name,coins:0,discount:WHEEL_DISCOUNT,minOrder:0,services:[],status:'available',source:'wheel',created:now,expires:new Date(Date.now()+DISCOUNT_DAYS*86400000).toISOString()});
+          logTx(0,'عجلة الحظ: كود خصم '+WHEEL_DISCOUNT+' جنيه — '+code,bal);
+          out.code=code;
+        }
+        tx.update(sRef,upd);
+        return out;
+      });
+      if(res.r!=='retry') return res;
+    }
+    return {r:'err'};
+  }
+  window.spinWheel=async function(){
+    if(st.busy||!currentStudent) return;
+    st.busy=true; var btn=$('wh-btn'); if(btn) btn.disabled=true; $('wh-out').innerHTML='';
+    var list=st.phase===2?W2:W1,idx=pick(list),res;
+    try{ res=await commit(list,idx); }catch(e){ console.error(e); res={r:'err'}; }
+    if(res.r==='cool'){ st.last=res.last; st.busy=false; tick(); showToast('لسه ماخلصش الـ 24 ساعة'); return; }
+    if(res.r==='pending'){ st.phase=2; st.busy=false; render(); return; }
+    if(res.r!=='ok'){ st.busy=false; tick(); showToast('حصلت مشكلة، جرب تاني'); return; }
+    if(st.phase===1) st.last=Date.now();
+    var a=360/list.length,c=idx*a+a/2+(Math.random()-.5)*a*.6;
+    st.rot=(Math.floor(st.rot/360)+6)*360-c;
+    var disc=$('wh-disc'); if(disc) disc.style.transform='rotate('+st.rot+'deg)';
+    setTimeout(function(){ showResult(list[idx],res); },5400);
+  };
+  function showResult(seg,res){
+    var out=$('wh-out'); st.busy=false;
+    if(res.amt!=null){ document.querySelectorAll('.wc-bal').forEach(function(el){el.textContent=res.bal;}); }
+    var h='',cls='';
+    if(seg.coins){ h='🎉 مبروك! ربحت<span class="big">+'+res.amt+' Coins</span>'+(res.doubled?'(اتضاعفت ×2 بفضل هديتك!)':'')+'<br>اتضافت لرصيدك.'; }
+    else if(seg.k==='luck'){ cls='luck'; h='😅 حظ أوفر المرة الجاية<br><small style="font-weight:600;color:var(--ink-500)">جرب تاني بعد 24 ساعة.</small>'; }
+    else if(seg.k==='gift'){ h='🎁 مفاجأة! كسبت لفة تانية في عجلة المفاجآت.<br><button type="button" onclick="wheelNext()">لف عجلة المفاجآت 🎁</button>'; st.pending=true; }
+    else if(seg.k==='x2'){ h='🔥 أول كوينز تكسبها هتتضاعف ×2!<br><small style="font-weight:600;color:var(--ink-500)">من الإدارة أو من العجلة.</small>'; }
+    else if(seg.k==='disc'){ h='🎟️ كسبت كود خصم '+WHEEL_DISCOUNT+' جنيه على أي خدمة!<span class="big" style="font-family:var(--font-mono);direction:ltr">'+esc(res.code)+'</span><small style="font-weight:600;color:var(--ink-500)">اتفعّل في حسابك (صالح '+DISCOUNT_DAYS+' يوم). اكتبه في خانة كود الخصم عند طلبك.</small>'; }
+    out.innerHTML='<div class="wh-res '+cls+'">'+h+'</div>';
+    if(st.phase===2||seg.k!=='gift'){ var b=$('wh-btn'); if(b){ b.disabled=true; b.textContent='تمام'; } if(st.phase===2){ st.pending=false; } }
+    try{ window.loadWallet&&document.getElementById('wallet-pane')&&document.getElementById('wallet-pane').children.length&&window.loadWallet(); }catch(e){}
+    if(st.phase===2) st.last=st.last;
+    if(st.phase===1&&seg.k!=='gift'){ var sb=$('wh-btn'); if(sb){ sb.textContent='لف العجلة تاني بعد 24 ساعة'; } }
+  }
+  window.wheelNext=function(){ st.phase=2; st.rot=0; st.busy=false; render(); };
 })();
 </script>
 </body>
