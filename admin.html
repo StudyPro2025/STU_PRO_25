@@ -1379,19 +1379,26 @@ body.sb-open{ overflow:hidden; }
                     <div>
                         <div class="page-eyebrow">USERS</div>
                         <h1>المستخدمين</h1>
-                        <p>إجمالي <span id="students-count">0</span> مستخدم — <span id="students-new-count">0</span> سجّلوا آخر 7 أيام</p>
+                        <p>إجمالي <span id="students-count">0</span> مستخدم — <span id="students-new-count">0</span> سجّلوا آخر 7 أيام — <span id="students-app-count">0</span> نزّلوا التطبيق — <span id="students-notif-count">0</span> فعّلوا الإشعارات</p>
                     </div>
                 </div>
 
                 <div class="filters">
                     <input type="text" id="student-search" class="filter-input" placeholder="ابحث بالاسم أو الإيميل أو رقم التليفون أو الجامعة..." oninput="refreshStudents()">
+                    <select id="student-app-filter" class="filter-input" onchange="refreshStudents()" style="max-width:200px;">
+                        <option value="">كل المستخدمين</option>
+                        <option value="app">نزّلوا التطبيق</option>
+                        <option value="noapp">لسه منزّلوش التطبيق</option>
+                        <option value="notif">فعّلوا الإشعارات</option>
+                        <option value="reward">استلموا مكافأة التطبيق</option>
+                    </select>
                 </div>
 
                 <div class="table-card">
                     <div class="table-wrap">
                         <table class="data-table">
                             <thead>
-                                <tr><th>تاريخ التسجيل</th><th>الاسم</th><th>التليفون</th><th>الإيميل</th><th>الجامعة / المرحلة</th><th>الطلبات</th><th>إجراءات</th></tr>
+                                <tr><th>تاريخ التسجيل</th><th>الاسم</th><th>التليفون</th><th>الإيميل</th><th>الجامعة / المرحلة</th><th>الطلبات</th><th>التطبيق</th><th>الإشعارات</th><th>العملات</th><th>إجراءات</th></tr>
                             </thead>
                             <tbody id="students-tbody"></tbody>
                         </table>
@@ -4128,16 +4135,20 @@ function refreshStudents() {
     const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
     setText('students-count', students.length);
     setText('students-new-count', students.filter(s => s.created && new Date(s.created).getTime() >= weekAgo).length);
+    setText('students-app-count', students.filter(s => s.appInstalled).length);
+    setText('students-notif-count', students.filter(s => s.notifEnabled).length);
 
     const tbody = document.getElementById('students-tbody');
     if (!tbody) return;
     if (studentsLoadError) {
-        tbody.innerHTML = `<tr><td colspan="7">${emptyState('⚠️', 'مقدرتش أقرا بيانات المستخدمين. راجع صلاحيات Firestore لمجموعة students')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10">${emptyState('⚠️', 'مقدرتش أقرا بيانات المستخدمين. راجع صلاحيات Firestore لمجموعة students')}</td></tr>`;
         return;
     }
     const q = (document.getElementById('student-search')?.value || '').trim().toLowerCase();
     const qDigits = phoneKey(q);
+    const af = document.getElementById('student-app-filter')?.value || '';
     const list = students
+        .filter(s => !af || (af === 'app' && s.appInstalled) || (af === 'noapp' && !s.appInstalled) || (af === 'notif' && s.notifEnabled) || (af === 'reward' && s.appRewardAt))
         .filter(s => !q ||
             (s.name || '').toLowerCase().includes(q) ||
             (s.email || '').toLowerCase().includes(q) ||
@@ -4147,7 +4158,7 @@ function refreshStudents() {
         .sort((x, y) => String(y.created || '').localeCompare(String(x.created || '')));
 
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7">${emptyState('👥', q ? 'مفيش مستخدم مطابق للبحث' : 'لسه محدش سجّل حساب')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10">${emptyState('👥', q ? 'مفيش مستخدم مطابق للبحث' : 'لسه محدش سجّل حساب')}</td></tr>`;
         return;
     }
     const idx = buildOrderIndex();
@@ -4166,6 +4177,9 @@ function refreshStudents() {
             <td class="mono" dir="ltr" style="text-align:right;">${escapeHtml(s.email) || '—'}</td>
             <td>${acad}</td>
             <td><b>${ords.length}</b>${ords.length ? ` <span style="color:var(--ink-500); font-size:12px;">(${done} مكتمل)</span>` : ''}</td>
+            <td>${s.appInstalled ? `<span style="color:var(--success);font-weight:800;">✅ نزّل</span><div style="color:var(--ink-500);font-size:11px;">${escapeHtml(s.appPlatform || '')} • ${fdate(s.appInstalledAt)}</div>` : '<span style="color:var(--ink-500);">—</span>'}</td>
+            <td>${s.notifEnabled ? '<span style="color:var(--success);font-weight:800;">🔔 مفعّلة</span>' : '<span style="color:var(--ink-500);">—</span>'}</td>
+            <td><b class="mono">${s.coins || 0}</b>${s.appRewardAt ? ' <span title="استلم مكافأة التطبيق" style="font-size:12px;">🎁</span>' : ''}</td>
             <td>
                 <div class="action-btns">
                     <button class="action-btn view" onclick="viewStudent('${s.id.replace(/'/g, "\\'")}')" title="عرض التفاصيل">👁️</button>
@@ -4199,6 +4213,26 @@ function viewStudent(id) {
                     ${field('الكلية', s.college)}
                     ${field('المرحلة', s.level)}
                 </div>
+            </div>
+            <div class="doc-section">
+                <h4>التطبيق والعملات</h4>
+                <div class="doc-grid">
+                    ${field('نزّل التطبيق؟', s.appInstalled ? 'نعم ✅' : 'لا')}
+                    ${field('تاريخ التنزيل', s.appInstalledAt ? new Date(s.appInstalledAt).toLocaleString('ar-EG') : '')}
+                    ${field('نوع الجهاز', s.appPlatform)}
+                    ${field('آخر فتح من التطبيق', s.appLastOpen ? new Date(s.appLastOpen).toLocaleString('ar-EG') : '')}
+                    ${field('الإشعارات', s.notifEnabled ? 'مفعّلة 🔔' : 'غير مفعّلة')}
+                    ${field('مكافأة التطبيق', s.appRewardAt ? 'اتسلّمت ' + fdate(s.appRewardAt) : 'لسه')}
+                    ${field('رصيد العملات الحالي', String(s.coins || 0))}
+                    ${field('إجمالي المكتسب', String(s.totalEarned || 0))}
+                </div>
+                ${(() => { const tx = coinTx.filter(t => t.studentId === s.id).slice(0, 30); return tx.length ? `<div style="margin-top:10px;">${tx.map(t => `
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 0; border-bottom:1px dashed var(--border); font-size:13px;">
+                        <b class="mono" style="color:${t.amount >= 0 ? 'var(--success)' : 'var(--danger)'};">${t.amount >= 0 ? '+' : ''}${t.amount}</b>
+                        <span style="flex:1; min-width:140px;">${escapeHtml(t.reason || '')}</span>
+                        <span style="color:var(--ink-500);">${escapeHtml(TXT[t.type] || t.type || '')}</span>
+                        <span style="color:var(--ink-500);">${fdate(t.created)}</span>
+                    </div>`).join('')}</div>` : '<div style="color:var(--ink-500); font-size:13px; padding:8px 0;">مفيش عمليات عملات للمستخدم ده</div>'; })()}
             </div>
             <div class="doc-section">
                 <h4>نشاط الطلبات</h4>
@@ -4235,7 +4269,7 @@ const FV = firebase.firestore.FieldValue;
 const TRIG = { visit: 'عند زيارة الرابط', register: 'عند التسجيل', order: 'عند أول طلب' };
 const VST = { visited: 'زار الرابط', registered: 'سجل حساب', rewarded: 'مكافأة ممنوحة', duplicate: 'مكررة', cancelled: 'مرفوضة' };
 const RST = { available: 'متاح', used: 'مستخدم', expired: 'منتهي', cancelled: 'ملغي' };
-const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
+const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', app_install: 'مكافأة تنزيل التطبيق', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
 const fdate = d => d ? new Date(d).toLocaleDateString('ar-EG') : '—';
 const sName = code => { const s = students.find(x => x.refCode === code); return s ? s.name : code; };
 
