@@ -625,6 +625,54 @@
     body.has-bnav .toast{ bottom:90px; }
     body.has-bnav .push-ask{ bottom:88px; }
     .pf-coin{ flex:0 0 auto; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--surface-2,var(--paper)); font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+
+    /* ---------- Wallet ---------- */
+    .wl-hero{ position:relative; overflow:hidden; border-radius:20px; padding:22px 20px 18px; color:#fff; background:linear-gradient(135deg,#0c1526 0%,#0f3b3a 55%,#10b981 130%); box-shadow:0 14px 34px rgba(16,185,129,.25); animation:wlIn .45s ease both; }
+    .wl-hero::before{ content:""; position:absolute; width:190px; height:190px; border-radius:50%; left:-60px; top:-70px; background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%); }
+    .wl-hero::after{ content:"🪙"; position:absolute; left:14px; bottom:-14px; font-size:92px; opacity:.13; transform:rotate(-14deg); }
+    .wl-hero .lbl{ font-size:12.5px; opacity:.8; font-weight:700; }
+    .wl-hero .bal{ display:flex; align-items:baseline; gap:8px; margin:4px 0 14px; font-family:var(--font-mono,inherit); }
+    .wl-hero .bal b{ font-size:46px; line-height:1; font-weight:800; letter-spacing:-1px; } .wl-hero .bal small{ font-size:14px; font-weight:800; color:#fcd34d; }
+    .wl-chips{ display:flex; gap:8px; position:relative; z-index:1; }
+    .wl-chips span{ flex:1; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:8px 10px; font-size:11.5px; font-weight:700; backdrop-filter:blur(4px); }
+    .wl-chips span b{ display:block; font-size:16px; font-family:var(--font-mono,inherit); }
+    .wl-sec{ margin-top:22px; animation:wlIn .45s ease both; }
+    .wl-sec > h4{ display:flex; align-items:center; gap:8px; font-size:15px; color:var(--ink-900); margin:0 0 10px; }
+    .wl-sec > h4 .ic{ width:30px; height:30px; border-radius:10px; background:var(--teal-50); display:flex; align-items:center; justify-content:center; font-size:15px; }
+    .wl-card{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:0 2px 10px rgba(6,10,20,.05); }
+    .wl-card + .wl-card{ margin-top:10px; }
+    .wl-desc{ font-size:13px; color:var(--ink-700); line-height:1.8; margin-bottom:10px; }
+    .wl-desc b{ color:var(--teal-600); }
+    .wl-camp{ width:100%; margin-bottom:10px; }
+    .wl-linkrow{ display:flex; gap:8px; margin-bottom:12px; }
+    .wl-linkrow input{ flex:1; min-width:0; background:var(--paper); border:1px dashed var(--border); border-radius:12px; padding:11px 12px; font-size:12px; color:var(--ink-700); }
+    .wl-copy{ flex:0 0 auto; border:none; border-radius:12px; padding:0 16px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; color:#06231f; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); }
+    .wl-share{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .wl-share button{ display:flex; flex-direction:column; align-items:center; gap:5px; border:1px solid var(--border); background:var(--paper); border-radius:14px; padding:11px 4px; font-family:inherit; font-weight:800; font-size:11.5px; color:var(--ink-700); cursor:pointer; transition:transform .15s, border-color .15s; }
+    .wl-share button:hover{ transform:translateY(-2px); border-color:var(--teal-500); }
+    .wl-share .si{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; font-weight:800; }
+    .si.wa{ background:#25d366; } .si.fb{ background:#1877f2; } .si.tg{ background:#2aabee; }
+    .wl-rw{ display:flex; align-items:center; gap:12px; }
+    .wl-rw .ico{ flex:0 0 auto; width:46px; height:46px; border-radius:14px; background:linear-gradient(135deg,#fef3c7,#fcd34d); display:flex; align-items:center; justify-content:center; font-size:22px; }
+    .wl-rw .tx{ flex:1; min-width:0; } .wl-rw .tx b{ display:block; font-size:14px; color:var(--ink-900); } .wl-rw .tx small{ display:block; font-size:11.5px; color:var(--ink-500); margin-top:2px; }
+    .wl-prog{ height:6px; border-radius:99px; background:var(--paper); overflow:hidden; margin-top:8px; border:1px solid var(--border); }
+    .wl-prog i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--teal-500),#fcd34d); }
+    .wl-redeem{ flex:0 0 auto; border:none; border-radius:12px; padding:10px 16px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; color:#06231f; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); }
+    .wl-redeem:disabled{ background:var(--paper); color:var(--ink-500); border:1px solid var(--border); cursor:not-allowed; }
+    .wl-code{ display:flex; align-items:center; gap:10px; border:1px dashed var(--teal-500); background:var(--teal-50); border-radius:14px; padding:11px 12px; }
+    .wl-code.dead{ border-color:var(--border); background:var(--paper); opacity:.65; }
+    .wl-code .cd{ font-family:monospace; font-weight:800; font-size:13px; color:var(--ink-900); direction:ltr; }
+    .wl-code .mt{ flex:1; font-size:11.5px; color:var(--ink-500); text-align:right; }
+    .wl-tag{ font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:99px; background:var(--paper); border:1px solid var(--border); color:var(--ink-700); }
+    .wl-tag.ok{ background:rgba(16,185,129,.12); color:var(--teal-600); border-color:transparent; }
+    .wl-tx{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); } .wl-tx:last-child{ border-bottom:none; }
+    .wl-tx .amt{ flex:0 0 auto; min-width:58px; text-align:center; font-family:var(--font-mono,inherit); font-weight:800; font-size:13.5px; padding:6px 8px; border-radius:10px; }
+    .wl-tx .amt.p{ background:rgba(16,185,129,.12); color:#059669; } .wl-tx .amt.n{ background:rgba(220,38,38,.1); color:#dc2626; }
+    .wl-tx .nm{ flex:1; font-size:13px; color:var(--ink-900); line-height:1.6; } .wl-tx .nm small{ display:block; font-size:11px; color:var(--ink-500); }
+    .wl-empty{ text-align:center; color:var(--ink-500); font-size:13px; padding:18px 8px; }
+    .wl-skel{ height:150px; border-radius:20px; background:linear-gradient(90deg,var(--paper),var(--surface-2,#eee),var(--paper)); background-size:200% 100%; animation:wlSk 1.2s linear infinite; }
+    @keyframes wlSk{ to{ background-position:-200% 0; } } @keyframes wlIn{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+    .wl-sec:nth-of-type(2){ animation-delay:.08s; } .wl-sec:nth-of-type(3){ animation-delay:.16s; } .wl-sec:nth-of-type(4){ animation-delay:.24s; }
     .pf-menu-btn{ display:flex; align-items:center; gap:12px; width:100%; text-align:right; font-family:inherit; font-weight:800; font-size:14.5px; color:var(--ink-900); background:var(--surface-2,var(--paper)); border:1px solid var(--border); border-radius:12px; padding:14px; margin:4px 0 14px; cursor:pointer; }
     .pf-menu-btn .mi{ font-size:20px; } .pf-menu-btn .ar{ margin-right:auto; color:var(--ink-500); }
     .page-back{ display:inline-flex; align-items:center; gap:6px; background:none; border:none; font-family:inherit; font-weight:800; font-size:13px; color:var(--teal-600); cursor:pointer; padding:0 0 12px; }
@@ -728,6 +776,61 @@
   --border:#1E4638; --border-strong:#2A5A48;
   --ink-900:#F2F7F4; --ink-700:#C9D9D1; --ink-500:#93ABA0; --ink-400:#68807A;
 }
+
+    /* ================= Landing redesign + background ================= */
+    :root{ --mesh1:rgba(16,185,129,.16); --mesh2:rgba(217,164,65,.12); --mesh3:rgba(59,130,246,.09); --dot:rgba(100,116,139,.22); }
+    :root[data-theme="dark"]{ --mesh1:rgba(16,185,129,.16); --mesh2:rgba(217,164,65,.07); --mesh3:rgba(59,130,246,.10); --dot:rgba(255,255,255,.10); }
+    body{
+        background:
+            radial-gradient(60% 45% at 8% 0%, var(--mesh1), transparent 70%),
+            radial-gradient(50% 40% at 100% 18%, var(--mesh2), transparent 70%),
+            radial-gradient(55% 45% at 0% 100%, var(--mesh3), transparent 70%),
+            radial-gradient(50% 40% at 100% 100%, var(--mesh1), transparent 70%),
+            var(--page-bg);
+        background-attachment:fixed;
+    }
+    .bg-grid{ background-image:radial-gradient(var(--dot) 1.1px, transparent 1.3px) !important; background-size:26px 26px !important; mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 78%); -webkit-mask-image:radial-gradient(ellipse at 50% 25%, #000 0%, transparent 78%); }
+
+    .head{ margin-bottom:22px; }
+    .head .brand{ margin-bottom:14px; gap:10px; }
+    .head .brand .brand-logo{ width:68px; height:68px; border-radius:20px; padding:9px; box-shadow:0 10px 28px rgba(16,185,129,.25), 0 0 0 1px var(--border); }
+    .head h1{ font-size:clamp(24px,5.2vw,34px); background:linear-gradient(135deg,var(--head-ink) 30%,var(--teal-600)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; margin-bottom:8px; }
+    .head p{ font-size:14px; max-width:430px; }
+    .brand .brand-name{ padding:5px 12px; border-radius:99px; background:var(--teal-50); border:1px solid color-mix(in srgb,var(--teal-500) 25%,transparent); font-size:12px; }
+
+    #landing-view{ max-width:760px; margin:0 auto; }
+    .qa-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:16px; }
+    .qa{ display:flex; align-items:center; gap:12px; text-align:right; font-family:inherit; cursor:pointer; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:14px; box-shadow:var(--shadow-c); transition:transform .18s, border-color .18s, box-shadow .18s; animation:riseIn .5s ease both; }
+    .qa:hover{ transform:translateY(-3px); border-color:var(--teal-500); box-shadow:0 14px 34px rgba(16,185,129,.18); }
+    .qa:active{ transform:scale(.98); }
+    .qa .qi{ flex:0 0 auto; width:44px; height:44px; border-radius:14px; background:var(--teal-50); display:flex; align-items:center; justify-content:center; font-size:22px; }
+    .qa .qt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .qa .qt b{ font-size:14px; color:var(--ink-900); } .qa .qt small{ font-size:11.5px; color:var(--ink-500); font-weight:600; line-height:1.5; }
+    .qa.primary{ grid-column:1 / -1; color:#fff; border:none; background:linear-gradient(135deg,#0c1526 0%,#0f3b3a 55%,#10b981 140%); padding:18px; box-shadow:0 16px 36px rgba(16,185,129,.28); position:relative; overflow:hidden; }
+    .qa.primary::after{ content:""; position:absolute; left:-40px; top:-60px; width:170px; height:170px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%); }
+    .qa.primary .qi{ background:rgba(255,255,255,.14); width:50px; height:50px; font-size:25px; }
+    .qa.primary .qt b{ color:#fff; font-size:16.5px; } .qa.primary .qt small{ color:rgba(255,255,255,.75); }
+    .qa:last-child:nth-child(even){ grid-column:1 / -1; }
+    .qa-ar{ font-size:30px; color:#fcd34d; line-height:1; position:relative; z-index:1; }
+    .qa:nth-child(2){ animation-delay:.05s } .qa:nth-child(3){ animation-delay:.1s } .qa:nth-child(4){ animation-delay:.15s }
+
+    .coins-card{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:0 0 22px; padding:16px 18px; border-radius:18px; background:linear-gradient(135deg,color-mix(in srgb,#fcd34d 22%,var(--surface)),var(--surface)); border:1px solid color-mix(in srgb,#f59e0b 35%,var(--border)); box-shadow:var(--shadow-c); }
+    .cc-ic{ width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#fde68a,#f59e0b); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 6px 16px rgba(245,158,11,.35); }
+    .cc-tx{ flex:1; min-width:180px; } .cc-tx b{ color:var(--ink-900); font-size:14.5px; } .cc-tx div{ font-size:12.5px; color:var(--ink-500); line-height:1.7; margin-top:2px; } .cc-tx div b{ color:var(--teal-600); font-size:13px; }
+    .cc-btn{ border:none; border-radius:12px; padding:10px 16px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; color:#06231f; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); box-shadow:0 6px 16px rgba(16,185,129,.3); }
+
+    .dash h2{ font-size:20px; }
+    .dash .dsub{ margin-bottom:14px; }
+    .stats{ gap:10px; }
+    .stat{ position:relative; overflow:hidden; border-radius:16px; padding:14px 14px 12px; box-shadow:var(--shadow-c); }
+    .stat::before{ content:""; position:absolute; top:0; right:0; left:0; height:3px; background:var(--sc,var(--teal-500)); }
+    .stat:nth-child(1){ --sc:#3b82f6; } .stat:nth-child(2){ --sc:#f59e0b; } .stat:nth-child(3){ --sc:#8b5cf6; } .stat:nth-child(4){ --sc:#10b981; }
+    .stat small i{ background:var(--sc); } .stat b{ font-size:26px; }
+    .orders-box{ border-radius:18px; box-shadow:var(--shadow-c); }
+    .orders-head h3{ display:flex; align-items:center; gap:8px; } .orders-head h3::before{ content:"📋"; }
+    .otable tbody tr{ transition:background .15s; } .otable tbody tr:hover{ background:var(--surface-2); }
+    .public-reviews h3{ font-size:15.5px; }
+    @media (max-width:520px){ .qa-grid{ gap:10px; } .qa{ padding:12px; } .qa .qi{ width:40px; height:40px; font-size:20px; } .qa .qt b{ font-size:13px; } }
 </style>
     </head>
     <body>
@@ -838,13 +941,19 @@
         </div>
 
         <div id="landing-view">
-        <div id="coins-card" style="margin:0 0 16px;padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-            <div style="font-size:30px;">🪙</div>
-            <div style="flex:1;min-width:180px;"><b>اكسب Coins مع StudyPro</b><div style="font-size:13px;color:var(--ink-500);">رصيدك الحالي: <b class="wc-bal">0</b> Coins — شارك رابطك مع أصدقائك واستبدل عملاتك بخصومات.</div></div>
-            <button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="openWallet()">شارك الآن / المكافآت</button>
+        <div class="qa-grid">
+            <button type="button" class="qa primary" onclick="showView('form')"><span class="qi">📝</span><span class="qt"><b>تسجيل طلب جديد</b><small>ابدأ طلبك في دقيقة وهيوصل لفريقنا فورًا</small></span><span class="qa-ar">‹</span></button>
+            <button type="button" class="qa" onclick="showView('lookup')"><span class="qi">🔍</span><span class="qt"><b>استعلام واستلام</b><small>تابع طلبك واستلم ملفاتك</small></span></button>
+            <button type="button" class="qa" onclick="showView('payment')"><span class="qi">💳</span><span class="qt"><b>لينك الدفع</b><small>احصل على رابط الدفع</small></span></button>
+            <button type="button" class="qa" onclick="showView('rating')"><span class="qi">⭐</span><span class="qt"><b>قيّم خدمتنا</b><small>رأيك يهمنا</small></span></button>
+        </div>
+        <div id="coins-card" class="coins-card">
+            <div class="cc-ic">🪙</div>
+            <div class="cc-tx"><b>اكسب Coins مع StudyPro</b><div>رصيدك الحالي: <b class="wc-bal">0</b> Coins — شارك رابطك مع أصدقائك واستبدل عملاتك بخصومات.</div></div>
+            <button type="button" class="cc-btn" onclick="openWallet()">شارك الآن / المكافآت</button>
         </div>
             <div class="dash" id="dash">
-                <h2>مرحبًا، <span id="dash-name"></span></h2>
+                <h2>مرحبًا، <span id="dash-name"></span> 👋</h2>
                 <p class="dsub">دي نظرة سريعة على طلباتك وحالتها دلوقتي.</p>
                 <div class="stats">
                     <div class="stat"><small><i></i>إجمالي الطلبات</small><b id="st-total">–</b></div>
@@ -3196,7 +3305,7 @@ applyTheme();
     window.loadWallet = async function(){
         const pane = document.getElementById('wallet-pane');
         const head = '<div class="pane-h"><h3>🪙 محفظة العملات</h3></div>';
-        pane.innerHTML = head + '<p class="hint">بنحمّل...</p>';
+        pane.innerHTML = head + '<div class="wl-skel"></div>';
         try{
             const id = currentStudent.id;
             const [sd, cs, rs, rd, tx] = await Promise.all([db.collection('students').doc(id).get(), db.collection('refCampaigns').where('status', '==', 'active').get(), db.collection('rewards').where('active', '==', true).get(), db.collection('redemptions').where('studentId', '==', id).get(), db.collection('coinTx').where('studentId', '==', id).get()]);
@@ -3204,31 +3313,32 @@ applyTheme();
             W.camps = cs.docs.map(d => ({ id: d.id, ...d.data() })); W.rewards = rs.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.coins - b.coins);
             const codes = rd.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || '').localeCompare(a.created || ''));
             const txs = tx.docs.map(d => d.data()).sort((a, b) => (b.created || '').localeCompare(a.created || '')).slice(0, 15);
-            const box = 'background:var(--surface-2,rgba(128,128,128,.1));border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;';
-            const sel = W.camps.length > 1 ? '<select id="wl-camp" onchange="walLink()" style="width:100%;margin-bottom:8px;">' + W.camps.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select>' : '';
+            const co = s.coins || 0;
+            const sel = W.camps.length > 1 ? '<select id="wl-camp" class="wl-camp" onchange="walLink()">' + W.camps.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select>' : '';
+            const stMap = { available:'متاح', used:'مستخدم', expired:'منتهي', cancelled:'ملغي' };
+            const rwHtml = W.rewards.map(r => { const ok = co >= r.coins, pct = Math.min(100, Math.round(co / (r.coins || 1) * 100)); return `<div class="wl-card"><div class="wl-rw"><div class="ico">🎁</div><div class="tx"><b>خصم ${r.discount} جنيه</b><small>${esc(r.name)}${r.minOrder ? ' • للطلبات ' + r.minOrder + ' جنيه أو أكثر' : ''}${(r.services || []).length ? ' • خدمات محددة' : ''}</small></div><button type="button" class="wl-redeem" ${ok ? '' : 'disabled'} onclick="walRedeem('${r.id}')">${r.coins} 🪙</button></div><div class="wl-prog"><i style="width:${pct}%"></i></div><small style="display:block;margin-top:5px;font-size:11px;color:var(--ink-500);">${ok ? 'جاهزة للاستبدال ✔' : 'ناقصك ' + (r.coins - co) + ' Coins'}</small></div>`; }).join('') || '<div class="wl-card wl-empty">مفيش مكافآت متاحة حاليًا.</div>';
+            const codeHtml = codes.map(c => { const st = (c.status === 'available' && c.expires && new Date(c.expires) < new Date()) ? 'expired' : c.status, live = st === 'available'; return `<div class="wl-code ${live ? '' : 'dead'}" style="${codes.length > 1 ? 'margin-top:8px;' : ''}"><span class="cd">${esc(c.id)}</span><span class="mt">خصم ${c.discount} جنيه${c.expires ? ' • حتى ' + new Date(c.expires).toLocaleDateString('en-GB') : ''}</span><span class="wl-tag ${live ? 'ok' : ''}">${stMap[st] || st}</span>${live ? `<button type="button" class="wl-redeem" style="padding:7px 11px;" onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.id}');showToast('تم نسخ الكود')">نسخ</button>` : ''}</div>`; }).join('');
+            const txHtml = txs.map(t => `<div class="wl-tx"><span class="amt ${t.amount >= 0 ? 'p' : 'n'}">${t.amount >= 0 ? '+' : ''}${t.amount}</span><span class="nm">${esc(t.reason || '')}<small>${new Date(t.created).toLocaleDateString('en-GB')} • الرصيد بعدها ${t.balanceAfter ?? ''}</small></span></div>`).join('');
             pane.innerHTML = head + `
-              <div style="${box}text-align:center;"><div style="font-size:12px;color:var(--ink-500);">رصيدك الحالي</div><div style="font-size:34px;font-weight:800;">${s.coins || 0} <small style="font-size:14px;">Coins</small></div>
-                <div style="font-size:12px;color:var(--ink-500);">اكتسبت ${s.totalEarned || 0} • استخدمت ${s.totalSpent || 0}</div></div>
-              <h4>🤝 ادعُ أصدقاءك واكسب Coins</h4>
-              ${W.camps.length ? `<div style="${box}">${sel}<div id="wl-desc" style="font-size:13px;margin-bottom:8px;"></div>
-                <input type="text" id="wl-link" readonly dir="ltr" onclick="this.select()" style="width:100%;margin-bottom:8px;">
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="walShare('wa')">WhatsApp</button>
-                  <button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="walShare('fb')">Facebook</button>
-                  <button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="walShare('tg')">Telegram</button>
-                  <button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="walShare('copy')">📋 نسخ رابط الدعوة (Instagram وغيره)</button></div></div>` : '<p class="hint">مفيش حملات دعوات شغالة حاليًا.</p>'}
-              <h4>🎁 المكافآت المتاحة</h4>
-              ${W.rewards.map(r => `<div style="${box}display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div style="flex:1;min-width:150px;"><b>${r.coins} Coins ← خصم ${r.discount} جنيه</b><div style="font-size:12px;color:var(--ink-500);">${esc(r.name)}${r.minOrder ? ' • للطلبات ' + r.minOrder + ' جنيه أو أكثر' : ''}${(r.services || []).length ? ' • خدمات محددة' : ''}</div></div>
-                <button type="button" class="telegram-btn" style="border:none;cursor:pointer;${(s.coins || 0) < r.coins ? 'opacity:.45;' : ''}" ${(s.coins || 0) < r.coins ? 'disabled' : ''} onclick="walRedeem('${r.id}')">استبدال</button></div>`).join('') || '<p class="hint">مفيش مكافآت متاحة حاليًا.</p>'}
-              ${codes.length ? '<h4>🎟️ أكوادك</h4>' + codes.map(c => { const st = (c.status === 'available' && c.expires && new Date(c.expires) < new Date()) ? 'expired' : c.status; return `<div style="${box}display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b dir="ltr" style="font-family:monospace;">${esc(c.id)}</b><span style="flex:1;font-size:12px;">خصم ${c.discount} جنيه • ${({available:'متاح',used:'مستخدم',expired:'منتهي',cancelled:'ملغي'})[st] || st}${c.expires ? ' • حتى ' + new Date(c.expires).toLocaleDateString('en-GB') : ''}</span>${st === 'available' ? `<button type="button" class="telegram-btn" style="border:none;cursor:pointer;" onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.id}');showToast('تم نسخ الكود')">📋</button>` : ''}</div>`; }).join('') : ''}
-              <h4>📒 آخر العمليات</h4>
-              ${txs.map(t => `<div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px;"><b style="color:${t.amount >= 0 ? 'var(--success,#16a34a)' : 'var(--danger,#dc2626)'};min-width:64px;">${t.amount >= 0 ? '+' : ''}${t.amount}</b><span style="flex:1;">${esc(t.reason || '')}<br><small style="color:var(--ink-500);">${new Date(t.created).toLocaleDateString('en-GB')} • الرصيد بعدها ${t.balanceAfter ?? ''}</small></span></div>`).join('') || '<p class="hint">لسه مفيش عمليات.</p>'}`;
+              <div class="wl-hero"><div class="lbl">رصيدك الحالي</div><div class="bal"><b>${co}</b><small>Coins</small></div>
+                <div class="wl-chips"><span>اكتسبت<b>${s.totalEarned || 0}</b></span><span>استخدمت<b>${s.totalSpent || 0}</b></span></div></div>
+              <div class="wl-sec"><h4><span class="ic">🤝</span>ادعُ أصدقاءك واكسب Coins</h4>
+                ${W.camps.length ? `<div class="wl-card">${sel}<div class="wl-desc" id="wl-desc"></div>
+                  <div class="wl-linkrow"><input type="text" id="wl-link" readonly dir="ltr" onclick="this.select()"><button type="button" class="wl-copy" onclick="walShare('copy')">📋 نسخ</button></div>
+                  <div class="wl-share">
+                    <button type="button" onclick="walShare('wa')"><span class="si wa">✆</span>WhatsApp</button>
+                    <button type="button" onclick="walShare('fb')"><span class="si fb">f</span>Facebook</button>
+                    <button type="button" onclick="walShare('tg')"><span class="si tg">➤</span>Telegram</button>
+                  </div></div>` : '<div class="wl-card wl-empty">مفيش حملات دعوات شغالة حاليًا.</div>'}</div>
+              <div class="wl-sec"><h4><span class="ic">🎁</span>المكافآت المتاحة</h4>${rwHtml}</div>
+              ${codes.length ? `<div class="wl-sec"><h4><span class="ic">🎟️</span>أكوادك</h4><div class="wl-card">${codeHtml}</div></div>` : ''}
+              <div class="wl-sec"><h4><span class="ic">📒</span>آخر العمليات</h4><div class="wl-card">${txHtml || '<div class="wl-empty">لسه مفيش عمليات.</div>'}</div></div>`;
             if (W.camps.length) walLink();
         }catch(e){ console.error(e); pane.innerHTML = head + '<p class="hint">مقدرناش نحمّل المحفظة دلوقتي، جرب تاني بعد شوية.</p>'; }
     };
     function curCamp(){ const el = document.getElementById('wl-camp'); return W.camps.find(c => c.id === (el ? el.value : (W.camps[0] || {}).id)) || W.camps[0]; }
     function curLink(){ const c = curCamp(); return location.origin + location.pathname + '?ref=' + encodeURIComponent(W.code) + '&c=' + encodeURIComponent(c.id); }
-    window.walLink = function(){ const c = curCamp(); if (!c) return; document.getElementById('wl-link').value = curLink(); document.getElementById('wl-desc').textContent = (c.desc || c.name) + ' — ' + c.coins + ' Coins لكل دعوة ناجحة'; };
+    window.walLink = function(){ const c = curCamp(); if (!c) return; document.getElementById('wl-link').value = curLink(); document.getElementById('wl-desc').innerHTML = esc(c.desc || c.name) + ' — <b>' + c.coins + ' Coins</b> لكل دعوة ناجحة'; };
     window.walShare = function(k){
         const u = curLink(), t = (curCamp().desc || curCamp().name || 'StudyPro') + ' ' , e = encodeURIComponent;
         if (k === 'copy'){ (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => showToast('تم نسخ رابط الدعوة')).catch(() => { document.getElementById('wl-link').select(); showToast('انسخ الرابط من الخانة'); }); return; }
