@@ -1995,6 +1995,7 @@ function showAdminApp() {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app-container').style.display = 'flex';
     startApp();
+    adminInitHash();
 }
 
 function showLoginScreen() {
@@ -2233,8 +2234,10 @@ function linkInvoiceToOrderPrompt(invoiceId) {
 // =============================================================
 document.querySelectorAll('.nav-item').forEach(item => {
     if (item.classList.contains('nav-external')) return; // external links (Meta Business, EasyKash) open normally in a new tab
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
         const page = item.dataset.page;
+        adminSyncHash(page);
         document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
         item.classList.add('active');
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2351,11 +2354,40 @@ function updateNavCounts() {
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
 // =============================================================
+// URL hash navigation: كل صفحة ليها لينك (#orders ...) وزرار الرجوع بيرجّع للصفحة اللي قبلها
+// =============================================================
+let _adminNavFromHash = false;
+function adminSyncHash(page) {
+    if (_adminNavFromHash) return;
+    const cur = location.hash.slice(1);
+    if (cur === page) return;
+    try { if (!cur) history.replaceState(null, '', '#' + page); else history.pushState(null, '', '#' + page); } catch (e) {}
+}
+function adminApplyHash() {
+    const p = location.hash.slice(1); if (!p) return;
+    const el = document.querySelector('.nav-item[data-page="' + p + '"]');
+    if (!el || el.classList.contains('nav-external')) return;
+    const active = document.querySelector('.page.active');
+    if (active && active.id === 'page-' + p) return;
+    _adminNavFromHash = true;
+    try { el.click(); } finally { _adminNavFromHash = false; }
+}
+function adminInitHash() {
+    if (!location.hash.slice(1)) { try { history.replaceState(null, '', '#dashboard'); } catch (e) {} return; }
+    adminApplyHash();
+}
+window.addEventListener('hashchange', () => {
+    const ac = document.getElementById('app-container');
+    if (ac && ac.style.display !== 'none') adminApplyHash();
+});
+
+
+// =============================================================
 // Notifications (admin): send to students + admin alerts + push
 // =============================================================
 const ADMIN_PUSH_CONFIG = {
-    vapidKey: '',   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
-    apiUrl: ''      // رابط الـ Worker، مثال: https://studypro-push.YOURNAME.workers.dev
+    vapidKey: 'BOsXLAq8Ar_GUpUgLrX4q5KmgLMyKBtul4K4vicnhsT4kEVjRVlI3tXpGOSvFau8cJDDzrSV-VV5GpjVsDHn7qU',   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
+    apiUrl: 'https://stu.studypro25-team.workers.dev'      // رابط الـ Worker، مثال: https://studypro-push.YOURNAME.workers.dev
 };
 const ADMIN_PUSH_KEY = 'studypro_admin_push_key', ADMIN_EVENTS_KEY = 'studypro_admin_events', ADMIN_SEEN_KEY = 'studypro_admin_seen';
 const ORDER_STATUS_PUSH = ['accepted', 'in_progress', 'completed', 'rejected', 'cancelled'];
