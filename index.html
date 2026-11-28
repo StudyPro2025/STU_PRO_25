@@ -1330,8 +1330,8 @@
     // Notifications (student): in-app list + push to phone (FCM via Worker)
     // =====================================================================
     const PUSH_CONFIG = {
-        vapidKey: '',   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
-        apiUrl: ''      // رابط الـ Worker، مثال: https://studypro-push.YOURNAME.workers.dev
+        vapidKey: 'BOsXLAq8Ar_GUpUgLrX4q5KmgLMyKBtul4K4vicnhsT4kEVjRVlI3tXpGOSvFau8cJDDzrSV-VV5GpjVsDHn7qU',   // Firebase Console → Project settings → Cloud Messaging → Web Push certificates → Key pair
+        apiUrl: 'https://stu.studypro25-team.workers.dev'      // رابط الـ Worker، مثال: https://studypro-push.YOURNAME.workers.dev
     };
     const PUSH_TOKEN_KEY = 'studypro_push_token', PUSH_SKIP_KEY = 'studypro_push_skip', NOTIF_SEEN_KEY = 'studypro_notif_seen';
     let notifUnsub = null, notifForId = null, notifItems = [], notifFirst = true, npUnreadIds = [], pushRegisteredThisSession = false;
@@ -1960,7 +1960,31 @@ applyTheme();
         }
         document.querySelectorAll('#snav-links button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        try{ navSync(view); }catch(e){}
     }
+
+    // =====================================================================
+    // URL hash navigation: كل صفحة ليها لينك (#home / #new-order ...) وزرار الرجوع بيرجّع للصفحة اللي قبلها
+    // =====================================================================
+    const HASH_TO_VIEW = { 'home':'landing', 'new-order':'form', 'lookup':'lookup', 'payment':'payment', 'rating':'rating' };
+    const VIEW_TO_HASH = { landing:'home', form:'new-order', lookup:'lookup', payment:'payment', rating:'rating' };
+    let _navFromHash = false, _pendingHashView = HASH_TO_VIEW[location.hash.slice(1)] || null;
+    function goViewFromHash(v){ _navFromHash = true; try{ showView(v); }finally{ _navFromHash = false; } }
+    function navSync(view){
+        if (_navFromHash) return;
+        if (_pendingHashView && currentStudent){                  // لينك مفتوح مباشرة على صفحة معينة (بعد تسجيل الدخول)
+            const v = _pendingHashView; _pendingHashView = null;
+            if (v !== view){ setTimeout(() => goViewFromHash(v), 0); return; }
+        }
+        const h = VIEW_TO_HASH[view]; if (!h) return;              // شاشة الدخول وشاشة النجاح مالهمش لينك
+        const cur = location.hash.slice(1);
+        if (cur === h) return;
+        try{ if (!cur) history.replaceState(null, '', '#' + h); else history.pushState(null, '', '#' + h); }catch(e){}
+    }
+    window.addEventListener('hashchange', () => {
+        if (!currentStudent) return;
+        goViewFromHash(HASH_TO_VIEW[location.hash.slice(1)] || 'landing');
+    });
 
     // ---- Remember last order/invoice code in this browser ----
     const LAST_CODE_KEY = 'studypro_last_code';
