@@ -1053,6 +1053,48 @@ body.sb-open{ overflow:hidden; }
 .ab-item small{ display:block; color:var(--ink-500); font-size:11px; margin-top:3px; }
 .ab-empty{ padding:26px 14px; text-align:center; color:var(--ink-500); font-size:13px; }
 
+
+/* ---- Sidebar: حسابي group ---- */
+.nav-parent .nav-chev{ margin-right:auto; font-size:18px; line-height:1; transition:transform .2s ease; opacity:.6; }
+body.grp-account .nav-parent .nav-chev{ transform:rotate(-90deg); opacity:1; }
+.nav-item.parent-active{ color:#fff; }
+.nav-item.parent-active::before{ content:""; position:absolute; right:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--teal-500); }
+.nav-sub-group{ display:none; margin:2px 0 6px; padding-right:14px; position:relative; }
+.nav-sub-group::before{ content:""; position:absolute; right:26px; top:2px; bottom:8px; width:1px; background:rgba(255,255,255,.12); }
+body.grp-account .nav-sub-group{ display:block; animation:accDrop .22s ease both; }
+@keyframes accDrop{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+.nav-sub{ padding:9px 14px 9px 12px; font-size:13.5px; margin-right:12px; }
+.nav-sub .nav-icon{ font-size:15px; }
+body.sb-collapsed .nav-sub-group{ padding-right:0; }
+body.sb-collapsed .nav-sub-group::before{ display:none; }
+body.sb-collapsed .nav-sub{ margin-right:0; }
+
+/* ---- حسابي hub page ---- */
+.acc-hero{ display:flex; align-items:center; gap:18px; margin-bottom:28px; padding:24px; border-radius:var(--radius-lg); background:linear-gradient(135deg,#0c1526 0%,#123a52 100%); color:#fff; position:relative; overflow:hidden; }
+.acc-hero::after{ content:""; position:absolute; left:-40px; top:-40px; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle,rgba(16,185,129,.35),transparent 70%); }
+.acc-avatar{ width:62px; height:62px; border-radius:18px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0; z-index:1; }
+.acc-hero .page-eyebrow{ color:#6ee7b7; }
+.acc-hero h1{ color:#fff !important; margin:0 0 4px; }
+.acc-hero p{ color:rgba(255,255,255,.7) !important; margin:0; font-size:13.5px; }
+.acc-hero > div{ z-index:1; }
+.acc-group{ margin-bottom:26px; }
+.acc-group-title{ display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800; letter-spacing:.6px; color:var(--ink-500); margin-bottom:12px; }
+.acc-group-title::after{ content:""; flex:1; height:1px; background:var(--border); }
+.acc-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+.acc-card{ display:flex; align-items:center; gap:14px; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:16px; cursor:pointer; text-decoration:none; color:inherit; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; box-shadow:var(--shadow-card); }
+.acc-card:hover{ transform:translateY(-3px); border-color:var(--teal-500); box-shadow:0 14px 30px rgba(6,10,20,.14); }
+.acc-ic{ width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:23px; flex-shrink:0; background:color-mix(in srgb, var(--c,#10b981) 15%, transparent); }
+.acc-txt{ flex:1; min-width:0; }
+.acc-txt b{ display:block; font-size:14.5px; color:var(--ink-900); margin-bottom:3px; }
+.acc-txt small{ display:block; font-size:12px; color:var(--ink-500); line-height:1.6; }
+.acc-badge{ min-width:26px; padding:2px 8px; border-radius:99px; background:var(--paper); border:1px solid var(--border); font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:var(--ink-700); text-align:center; }
+.acc-badge:empty, .acc-badge[data-zero="1"]{ display:none; }
+.acc-arrow{ color:var(--ink-500); font-size:18px; transition:transform .18s ease; }
+.acc-card:hover .acc-arrow{ transform:translateX(-4px); color:var(--teal-600); }
+.acc-crumb{ display:flex; align-items:center; gap:8px; margin-bottom:16px; font-size:13px; color:var(--ink-500); }
+.acc-crumb a{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:var(--surface); border:1px solid var(--border); color:var(--ink-700); font-weight:700; cursor:pointer; text-decoration:none; }
+.acc-crumb a:hover{ border-color:var(--teal-500); color:var(--teal-600); }
+.acc-crumb b{ color:var(--ink-900); }
 </style>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
@@ -1143,42 +1185,50 @@ body.sb-open{ overflow:hidden; }
                 <span class="nav-icon">🗂️</span> الطلبات
                 <span class="nav-count" id="nav-count-orders">0</span>
             </a>
-            <a href="#" class="nav-item" data-page="students">
-                <span class="nav-icon">👥</span> المستخدمين
-                <span class="nav-count" id="nav-count-students">0</span>
-            </a>
-            <a href="#" class="nav-item" data-page="referrals">
-                <span class="nav-icon">🤝</span> الدعوات
-                <span class="nav-count" id="nav-count-referrals">0</span>
-            </a>
-            <a href="#" class="nav-item" data-page="coins">
-                <span class="nav-icon">🪙</span> العملات والمكافآت
-            </a>
-            <a href="#" class="nav-item" data-page="subjects">
-                <span class="nav-icon">📚</span> المواد
-            </a>
-            <a href="#" class="nav-item" data-page="wheel">
-                <span class="nav-icon">🎡</span> عجلة الحظ
+            <a href="#" class="nav-item" data-page="refunds">
+                <span class="nav-icon">🔄</span> الاسترجاعات
+                <span class="nav-count" id="nav-count-refunds">0</span>
             </a>
             <a href="#" class="nav-item" data-page="promocodes">
                 <span class="nav-icon">🎫</span> البروموكود
                 <span class="nav-count" id="nav-count-promocodes">0</span>
             </a>
-            <a href="#" class="nav-item" data-page="refunds">
-                <span class="nav-icon">🔄</span> الاسترجاعات
-                <span class="nav-count" id="nav-count-refunds">0</span>
+
+            <div class="nav-section-label">حسابي</div>
+            <a href="#" class="nav-item nav-parent" data-page="account">
+                <span class="nav-icon">👤</span> حسابي
+                <span class="nav-chev">‹</span>
             </a>
-            <a href="#" class="nav-item" data-page="ratings">
-                <span class="nav-icon">⭐</span> تقييمات الطلاب
-                <span class="nav-count" id="nav-count-ratings">0</span>
-            </a>
-            <a href="#" class="nav-item" data-page="notifications">
-                <span class="nav-icon">🔔</span> الإشعارات
-            </a>
-            <a href="#" class="nav-item" data-page="trash">
-                <span class="nav-icon">🗑️</span> سلة المهملات
-                <span class="nav-count" id="nav-count-trash">0</span>
-            </a>
+            <div class="nav-sub-group">
+                <a href="#" class="nav-item nav-sub" data-page="students">
+                    <span class="nav-icon">👥</span> المستخدمين
+                    <span class="nav-count" id="nav-count-students">0</span>
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="referrals">
+                    <span class="nav-icon">🤝</span> الدعوات
+                    <span class="nav-count" id="nav-count-referrals">0</span>
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="coins">
+                    <span class="nav-icon">🪙</span> العملات والمكافآت
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="wheel">
+                    <span class="nav-icon">🎡</span> عجلة الحظ
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="subjects">
+                    <span class="nav-icon">📚</span> المواد
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="ratings">
+                    <span class="nav-icon">⭐</span> تقييمات الطلاب
+                    <span class="nav-count" id="nav-count-ratings">0</span>
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="notifications">
+                    <span class="nav-icon">🔔</span> الإشعارات
+                </a>
+                <a href="#" class="nav-item nav-sub" data-page="trash">
+                    <span class="nav-icon">🗑️</span> سلة المهملات
+                    <span class="nav-count" id="nav-count-trash">0</span>
+                </a>
+            </div>
 
             <div class="nav-section-label">روابط سريعة</div>
             <a href="https://pixeldrain.com/user/"
@@ -1635,6 +1685,76 @@ body.sb-open{ overflow:hidden; }
                             </thead>
                             <tbody id="ratings-tbody"></tbody>
                         </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ Account hub ============ -->
+            <section id="page-account" class="page">
+                <div class="acc-hero">
+                    <div class="acc-avatar">👤</div>
+                    <div>
+                        <div class="page-eyebrow">MY ACCOUNT</div>
+                        <h1>حسابي</h1>
+                        <p>كل أدوات إدارة المنصة والمستخدمين والمكافآت في مكان واحد</p>
+                    </div>
+                </div>
+
+                <div class="acc-group">
+                    <div class="acc-group-title">المستخدمين والمكافآت</div>
+                    <div class="acc-grid">
+                    <a href="#" class="acc-card" onclick="accGo('students'); return false;">
+                        <span class="acc-ic" style="--c:#3b82f6">👥</span>
+                        <div class="acc-txt"><b>المستخدمين</b><small>حسابات الطلاب وبياناتهم</small></div>
+                        <span class="acc-badge" data-count-src="nav-count-students">0</span><span class="acc-arrow">←</span>
+                    </a>
+                    <a href="#" class="acc-card" onclick="accGo('referrals'); return false;">
+                        <span class="acc-ic" style="--c:#8b5cf6">🤝</span>
+                        <div class="acc-txt"><b>الدعوات</b><small>حملات الدعوة وإحالات الطلاب</small></div>
+                        <span class="acc-badge" data-count-src="nav-count-referrals">0</span><span class="acc-arrow">←</span>
+                    </a>
+                    <a href="#" class="acc-card" onclick="accGo('coins'); return false;">
+                        <span class="acc-ic" style="--c:#f59e0b">🪙</span>
+                        <div class="acc-txt"><b>العملات والمكافآت</b><small>الأرصدة والمكافآت وأكواد الاستبدال</small></div>
+                        <span class="acc-arrow">←</span>
+                    </a>
+                    <a href="#" class="acc-card" onclick="accGo('wheel'); return false;">
+                        <span class="acc-ic" style="--c:#ec4899">🎡</span>
+                        <div class="acc-txt"><b>عجلة الحظ</b><small>إعدادات العجلة وجوائزها</small></div>
+                        <span class="acc-arrow">←</span>
+                    </a>
+                    </div>
+                </div>
+
+                <div class="acc-group">
+                    <div class="acc-group-title">المحتوى والتواصل</div>
+                    <div class="acc-grid">
+                    <a href="#" class="acc-card" onclick="accGo('subjects'); return false;">
+                        <span class="acc-ic" style="--c:#14b8a6">📚</span>
+                        <div class="acc-txt"><b>المواد</b><small>المواد الدراسية المتاحة للطلاب</small></div>
+                        <span class="acc-arrow">←</span>
+                    </a>
+                    <a href="#" class="acc-card" onclick="accGo('ratings'); return false;">
+                        <span class="acc-ic" style="--c:#eab308">⭐</span>
+                        <div class="acc-txt"><b>تقييمات الطلاب</b><small>آراء الطلاب في الخدمة</small></div>
+                        <span class="acc-badge" data-count-src="nav-count-ratings">0</span><span class="acc-arrow">←</span>
+                    </a>
+                    <a href="#" class="acc-card" onclick="accGo('notifications'); return false;">
+                        <span class="acc-ic" style="--c:#10b981">🔔</span>
+                        <div class="acc-txt"><b>الإشعارات</b><small>ابعت إشعارات للطلاب وتابع السجل</small></div>
+                        <span class="acc-arrow">←</span>
+                    </a>
+                    </div>
+                </div>
+
+                <div class="acc-group">
+                    <div class="acc-group-title">النظام</div>
+                    <div class="acc-grid">
+                    <a href="#" class="acc-card" onclick="accGo('trash'); return false;">
+                        <span class="acc-ic" style="--c:#ef4444">🗑️</span>
+                        <div class="acc-txt"><b>سلة المهملات</b><small>العناصر المحذوفة واسترجاعها</small></div>
+                        <span class="acc-badge" data-count-src="nav-count-trash">0</span><span class="acc-arrow">←</span>
+                    </a>
                     </div>
                 </div>
             </section>
@@ -2346,6 +2466,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
         adminSyncHash(page);
         document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
         item.classList.add('active');
+        adminGroupState(page);
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         document.getElementById('page-' + page).classList.add('active');
         document.getElementById('sidebar').classList.remove('open');
@@ -2464,6 +2585,44 @@ function updateNavCounts() {
 }
 
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+// =============================================================
+// حسابي: مجموعة الصفحات + مسار التنقل + عدّادات الكروت
+// =============================================================
+const ACCOUNT_PAGES = ['account', 'students', 'referrals', 'coins', 'subjects', 'wheel', 'ratings', 'notifications', 'trash'];
+function accGo(page) { const el = document.querySelector('.nav-item[data-page="' + page + '"]'); if (el) el.click(); }
+function adminGroupState(page) {
+    const inGrp = ACCOUNT_PAGES.indexOf(page) !== -1;
+    document.body.classList.toggle('grp-account', inGrp);
+    const acc = document.querySelector('.nav-item[data-page="account"]');
+    if (acc) acc.classList.toggle('parent-active', inGrp && page !== 'account');
+}
+function syncHubCounts() {
+    document.querySelectorAll('[data-count-src]').forEach(b => {
+        const src = document.getElementById(b.dataset.countSrc); if (!src) return;
+        const t = (src.textContent || '').trim();
+        b.textContent = t; b.setAttribute('data-zero', (t === '' || t === '0') ? '1' : '0');
+    });
+}
+(function initAccountGroup() {
+    ACCOUNT_PAGES.forEach(p => {
+        if (p === 'account') return;
+        const sec = document.getElementById('page-' + p), nav = document.querySelector('.nav-item[data-page="' + p + '"]');
+        if (!sec || !nav || sec.querySelector('.acc-crumb')) return;
+        const title = (nav.textContent || '').replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+        const crumb = document.createElement('div'); crumb.className = 'acc-crumb';
+        crumb.innerHTML = '<a onclick="accGo(\'account\')">👤 حسابي</a><span>›</span><b></b>';
+        crumb.querySelector('b').textContent = title;
+        sec.insertBefore(crumb, sec.firstChild);
+    });
+    try {
+        const mo = new MutationObserver(syncHubCounts);
+        document.querySelectorAll('.nav-count').forEach(n => mo.observe(n, { childList: true, characterData: true, subtree: true }));
+    } catch (e) {}
+    syncHubCounts();
+    const cur = (location.hash || '').slice(1); if (cur) adminGroupState(cur);
+})();
+
 
 // =============================================================
 // URL hash navigation: كل صفحة ليها لينك (#orders ...) وزرار الرجوع بيرجّع للصفحة اللي قبلها
