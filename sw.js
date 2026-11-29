@@ -1,6 +1,6 @@
 /* StudyPro service worker — يخلّي الموقع قابل للتثبيت كتطبيق ويفتح حتى لو النت ضعيف.
    مش بنخزّن أي طلبات Firebase/API، بس صفحة التطبيق نفسها والأيقونات. */
-const CACHE = 'studypro-shell-v2';
+const CACHE = 'studypro-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
