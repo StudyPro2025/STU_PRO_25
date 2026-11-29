@@ -1052,6 +1052,13 @@
     .ai-row b{ direction:ltr; }
     .ai-btn{ width:100%; margin-top:10px; border:none; border-radius:12px; padding:12px; font-family:inherit; font-weight:800; font-size:13.5px; cursor:pointer; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); color:#fff; }
     .ai-btn.alt{ background:var(--paper); color:var(--ink-900); border:1px solid var(--border); }
+    .wh-ad{ margin-top:14px; padding-top:14px; border-top:1px dashed var(--border); text-align:center; }
+    .wh-adbtn{ width:100%; border:none; border-radius:14px; padding:13px; font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; color:#3b2a00; background:linear-gradient(135deg,#fcd34d,#f59e0b); box-shadow:0 8px 20px rgba(245,158,11,.3); }
+    .wh-adwait{ font-size:12.5px; font-weight:700; color:var(--ink-500); }
+    #ad-ov{ z-index:2600; }
+    .ad-player{ width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; }
+    .ad-player video,.ad-player iframe{ width:100%; height:100%; border:0; display:block; }
+    .ad-count{ margin:12px 0 4px; font-size:14px; font-weight:800; color:var(--ink-700); }
     .remember-row{ display:flex; align-items:center; gap:8px; margin:2px 0 14px; font-size:13px; font-weight:700; color:var(--ink-700); cursor:pointer; user-select:none; }
     .remember-row input{ width:18px; height:18px; margin:0; accent-color:var(--teal-500); cursor:pointer; }
     .wl-hero .bal small.wl-egp{ font-size:12px; font-weight:700; color:#d1fae5; opacity:.95; margin-inline-start:4px; font-family:inherit; }
@@ -4300,6 +4307,7 @@ applyTheme();
       '<li><i>📦</i><div><b>مع كل طلب جديد</b><small>لما طلبك يتقبل، الإدارة بتضيف لحسابك كوينز، وبيجيلك إشعار بالإضافة.</small></div></li>'+
       '<li><i>💚</i><div><b>تعويض لو طلبك اترفض</b><small>لو طلبك اترفض لأي ظرف أو بسبب ضغط الشغل، بنعوّضك بكوينز في حسابك.</small></div></li>'+
       '<li><i>🎡</i><div><b>عجلة الحظ كل 24 ساعة</b><small>لف العجلة مرة كل يوم واكسب 20 أو 35 أو 65 كوينز، أو مفاجآت زي كود خصم '+WHEEL_DISCOUNT+' جنيه أو 150 و250 كوينز.</small></div></li>'+
+      '<li><i>🎬</i><div><b>فيديو المكافأة</b><small>لما عجلة الحظ تكون مقفولة، شاهد فيديو قصير لحد الآخر واحصل على كوينز (كل يومين مرة).</small></div></li>'+
       '<li><i>🤝</i><div><b>دعوة الأصدقاء</b><small>ادعُ أصحابك بلينك الدعوة واكسب كوينز عن كل دعوة ناجحة.</small></div></li>'+
       '<li><i>🎁</i><div><b>استبدلها بخصومات</b><small>من قسم "المكافآت المتاحة" في المحفظة، بتحوّل كوينزك لكود خصم على طلباتك.</small></div></li>'+
       '</ul></div>');
@@ -4327,10 +4335,11 @@ applyTheme();
       '<p class="sp-sub" id="wh-sub"></p>'+
       '<div class="wh-stage"><div class="wh-pointer"></div><div class="wh-disc" id="wh-disc" style="transform:rotate('+st.rot+'deg)">'+wheelSvg(list)+'</div><div class="wh-hub">'+(st.phase===2?'🎁':'🪙')+'</div></div>'+
       '<button type="button" class="wh-btn" id="wh-btn" onclick="spinWheel()">لف العجلة</button>'+
-      '<div id="wh-out"></div></div>');
+      '<div id="wh-out"></div><div id="wh-ad" class="wh-ad"></div></div>');
     tick();
   }
-  function tick(){
+  function tick(){ tick0(); adPaint(); }
+  function tick0(){
     var sub=$('wh-sub'),btn=$('wh-btn'); if(!sub||!btn) return;
     if(st.timer){clearInterval(st.timer);st.timer=null;}
     if(st.phase===2){ sub.innerHTML='<span class="wh-tag">🎁 عجلة المفاجآت</span><br>مبروك! لف العجلة التانية واكسب هدية.'; btn.disabled=st.busy; btn.textContent='لف عجلة المفاجآت'; return; }
@@ -4346,7 +4355,9 @@ applyTheme();
     try{
       var rr=await Promise.all([db.collection('students').doc(currentStudent.id).get(),loadCfg()]), d=rr[0], s=d.data()||{};
       st.last=s.lastSpinAt?new Date(s.lastSpinAt).getTime():0; st.pending=!!s.surprisePending; st.phase=st.pending?2:1; st.rot=0; st.busy=false;
+      AD.last=s.lastAdAt?new Date(s.lastAdAt).getTime():0;
       render();
+      adLoad().then(adPaint);
     }catch(e){ console.error(e); showToast('مقدرناش نفتح العجلة، جرب تاني'); }
   };
 
@@ -4426,7 +4437,74 @@ applyTheme();
     try{ window.loadWallet&&document.getElementById('wallet-pane')&&document.getElementById('wallet-pane').children.length&&window.loadWallet(); }catch(e){}
     if(st.phase===2) st.last=st.last;
     if(st.phase===1&&seg.k!=='gift'){ var sb=$('wh-btn'); if(sb){ sb.textContent='لف العجلة تاني بعد 24 ساعة'; } }
+    adPaint();
   }
+
+  /* ---------- 🎬 فيديو المكافأة: لما العجلة تكون مقفولة، كل يومين (الإعدادات من الأدمن: appConfig/ad) ---------- */
+  var AD={cfg:null,last:0};
+  async function adLoad(){
+    try{
+      var r=await db.collection('appConfig').doc('ad').get(); AD.cfg=r.exists?r.data():null;
+      var sd=await db.collection('students').doc(currentStudent.id).get(); var d=sd.data()||{}; AD.last=d.lastAdAt?new Date(d.lastAdAt).getTime():0;
+    }catch(e){ AD.cfg=null; }
+  }
+  function adOn(){ var c=AD.cfg; return !!(c&&c.enabled&&c.url); }
+  function adCoins(){ return Math.min(100,Math.max(1,Number(AD.cfg&&AD.cfg.coins)||10)); }
+  function adCd(){ return (Number(AD.cfg&&AD.cfg.cooldownHours)||48)*3600000; }
+  function fmtLong(ms){ var m=Math.ceil(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60); m=m%60; var p=[]; if(d)p.push(d+' يوم'); if(h)p.push(h+' ساعة'); if(!d&&m)p.push(m+' دقيقة'); return p.join(' و ')||'أقل من دقيقة'; }
+  function adPaint(){
+    var box=$('wh-ad'); if(!box) return;
+    var locked=!st.pending&&st.phase!==2||st.phase===2&&!st.pending;
+    if(!adOn()||st.pending||Date.now()-st.last>=COOLDOWN){ box.innerHTML=''; return; }
+    var left=AD.last+adCd()-Date.now();
+    if(left<=0) box.innerHTML='<button type="button" class="wh-adbtn" onclick="adWatch()">🎬 شاهد فيديو واحصل على '+adCoins()+' عملات</button>';
+    else box.innerHTML='<div class="wh-adwait">🎬 فيديو المكافأة الجاي بعد '+fmtLong(left)+'</div>';
+  }
+  function ytId(u){ var m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/); return m?m[1]:null; }
+  var adT=null;
+  window.adWatch=function(){
+    if(!adOn()) return; audio();
+    var url=AD.cfg.url, yid=ytId(url), req=Math.max(5,Number(AD.cfg.seconds)||20), watched=0;
+    var player=yid?'<iframe src="https://www.youtube-nocookie.com/embed/'+yid+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>'
+                  :'<video id="ad-vid" src="'+esc(url)+'" autoplay playsinline controlslist="nodownload noplaybackrate"></video>';
+    var o=$('ad-ov'); if(!o){ o=document.createElement('div'); o.id='ad-ov'; o.className='sp-ov'; document.body.appendChild(o); }
+    o.innerHTML='<div class="sp-card"><button class="sp-x" onclick="adClose()" aria-label="إغلاق">✕</button><h2>🎬 شاهد الفيديو</h2>'+
+      '<p class="sp-sub">كمّل الفيديو لحد ما العداد يخلص عشان تاخد '+adCoins()+' عملات.</p><div class="ad-player">'+player+'</div>'+
+      '<div class="ad-count" id="ad-count">باقي '+req+' ثانية</div><button type="button" class="wh-btn" id="ad-claim" disabled onclick="adClaim()">استلم '+adCoins()+' عملات</button></div>';
+    o.classList.add('show'); window.__adReq=req;
+    if(adT) clearInterval(adT);
+    adT=setInterval(function(){
+      var v=$('ad-vid'), playing=yid?true:(v&&!v.paused&&!v.ended);
+      if(document.visibilityState==='visible'&&playing) watched++;
+      var left=Math.max(0,req-watched), c=$('ad-count'), b=$('ad-claim');
+      if(!c){ clearInterval(adT); adT=null; return; }
+      if(left>0) c.textContent='باقي '+left+' ثانية'+(!yid&&v&&v.paused?' (شغّل الفيديو)':'');
+      else { c.textContent='✅ خلص الفيديو'; if(b) b.disabled=false; clearInterval(adT); adT=null; }
+    },1000);
+  };
+  window.adClose=function(){ if(adT){clearInterval(adT);adT=null;} var o=$('ad-ov'); if(o){ o.classList.remove('show'); o.innerHTML=''; } };
+  window.adClaim=async function(){
+    var b=$('ad-claim'); if(b){ b.disabled=true; b.textContent='لحظة...'; }
+    var id=currentStudent.id,name=currentStudent.name||'',sRef=db.collection('students').doc(id),coins=adCoins(),cd=adCd(),res;
+    try{
+      res=await db.runTransaction(async function(tx){
+        var s=await tx.get(sRef); if(!s.exists) return {r:'none'};
+        var d=s.data(),last=d.lastAdAt?new Date(d.lastAdAt).getTime():0; if(Date.now()-last<cd) return {r:'cool',last:last};
+        var bal=d.coins||0,now=iso();
+        tx.update(sRef,{lastAdAt:now,coins:FV.increment(coins),totalEarned:FV.increment(coins)});
+        tx.set(db.collection('coinTx').doc(),{studentId:id,studentName:name,amount:coins,type:'ad',reason:'مشاهدة فيديو مكافأة',balanceAfter:bal+coins,created:now,seen:true});
+        return {r:'ok',bal:bal+coins};
+      });
+    }catch(e){ console.error(e); res={r:'err'}; }
+    if(res.r==='ok'){
+      AD.last=Date.now(); adClose();
+      document.querySelectorAll('.wc-bal').forEach(function(el){el.textContent=res.bal;}); window.spUpdateEgp&&window.spUpdateEgp(res.bal);
+      try{ sfxWin(false); celebrate(1); }catch(e){}
+      showToast('🎉 اتضافت '+coins+' عملات لرصيدك'); adPaint();
+      try{ window.loadWallet&&document.getElementById('wallet-pane')&&document.getElementById('wallet-pane').children.length&&window.loadWallet(); }catch(e){}
+    } else if(res.r==='cool'){ AD.last=res.last; adClose(); adPaint(); showToast('الفيديو ده لسه ماجاش معاده'); }
+    else { if(b){ b.disabled=false; b.textContent='استلم '+coins+' عملات'; } showToast('حصلت مشكلة، جرب تاني'); }
+  };
   window.wheelNext=function(){ st.phase=2; st.rot=0; st.busy=false; render(); };
 })();
 </script>
