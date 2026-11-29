@@ -1154,6 +1154,9 @@ body.sb-open{ overflow:hidden; }
             <a href="#" class="nav-item" data-page="coins">
                 <span class="nav-icon">🪙</span> العملات والمكافآت
             </a>
+            <a href="#" class="nav-item" data-page="subjects">
+                <span class="nav-icon">📚</span> المواد
+            </a>
             <a href="#" class="nav-item" data-page="wheel">
                 <span class="nav-icon">🎡</span> عجلة الحظ
             </a>
@@ -1475,6 +1478,28 @@ body.sb-open{ overflow:hidden; }
                     <table class="data-table">
                         <thead><tr><th>التاريخ</th><th>الطالب</th><th>العملية</th><th>Coins</th><th>السبب</th><th>الرصيد بعدها</th></tr></thead>
                         <tbody id="tx-tbody"></tbody>
+                    </table>
+                </div></div>
+            </section>
+
+            <!-- ============ Subjects ============ -->
+            <section id="page-subjects" class="page">
+                <div class="page-header">
+                    <div>
+                        <div class="page-eyebrow">SUBJECTS</div>
+                        <h1>المواد</h1>
+                        <p>المواد بترتيبها زي ما هتظهر للطالب في قايمة "المادة" وهو بيسجّل طلب. اللي حالتها "بنعمل المادة دي" بس هي اللي بتظهر للطالب.</p>
+                    </div>
+                </div>
+                <div class="table-card" style="padding:16px;margin-bottom:16px;">
+                    <label style="font-weight:800;display:block;margin-bottom:8px;">➕ إضافة مواد <small style="font-weight:600;color:var(--ink-500)">(اكتب كل مادة في سطر، وهتتضاف بالترتيب)</small></label>
+                    <textarea id="subj-new" rows="4" placeholder="مثال:&#10;جغرافيا اقتصادية&#10;نظم المعلومات الجغرافية&#10;مناخ" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;font-size:14px;background:var(--surface);color:var(--ink-900);resize:vertical;"></textarea>
+                    <div style="margin-top:10px;"><button class="btn btn-primary" type="button" onclick="addSubjects()">إضافة</button></div>
+                </div>
+                <div class="table-card"><div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>#</th><th>المادة</th><th>بنعمل المادة دي؟</th><th>الترتيب</th><th>إجراءات</th></tr></thead>
+                        <tbody id="subjects-tbody"></tbody>
                     </table>
                 </div></div>
             </section>
@@ -2192,7 +2217,7 @@ let refunds = [];
 let ratings = [];
 let trash = [];
 let students = [];
-let refCampaigns = [], refVisits = [], coinTx = [], rewards = [], redemptions = [];
+let refCampaigns = [], refVisits = [], coinTx = [], rewards = [], redemptions = [], subjects = [];
 let studentsLoadError = false;
 
 // Legit service catalog only
@@ -2385,6 +2410,10 @@ function initListeners() {
     live('coinTx', 'created', v => coinTx = v);
     live('rewards', 'created', v => rewards = v);
     live('redemptions', 'created', v => redemptions = v);
+    db.collection('subjects').onSnapshot(snap => {
+        subjects = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.order || 0) - (b.order || 0));
+        refreshActivePage();
+    }, err => console.error('subjects listener', err));
 
     db.collection('trash').orderBy('deletedAt', 'desc').onSnapshot(snap => {
         trash = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2404,6 +2433,7 @@ function refreshActivePage() {
     if (id === 'ratings') refreshRatings();
     if (id === 'students') refreshStudents();
     if (id === 'referrals') refreshReferrals();
+    if (id === 'subjects') refreshSubjects();
     if (id === 'coins') refreshCoins();
     if (id === 'trash') refreshTrash();
     if (id === 'notifications') refreshNotifications();
@@ -3570,6 +3600,7 @@ function renderOrdersGrid(data) {
         // extra contact fields, attachment) are tucked behind a "تفاصيل أكتر" toggle so the
         // list stays scannable instead of every order taking up a tall square.
         const moreParts = [
+            o.subject ? `<div class="order-desc" style="max-width:100%; white-space:normal;">📚 المادة: <b>${escapeHtml(o.subject)}</b></div>` : '',
             o.description ? `<p class="order-desc" style="max-width:100%; white-space:normal;">📝 ${escapeHtml(o.description)}</p>` : '',
             (o.level || o.university) ? `<div class="order-desc" style="max-width:100%; white-space:normal;">${escapeHtml(o.level) || ''}${o.level && o.university ? ' — ' : ''}${escapeHtml(o.university) || ''}</div>` : '',
             o.email ? `<div class="order-contact">✉️ ${escapeHtml(o.email)}</div>` : '',
@@ -4818,6 +4849,7 @@ function orderExportRows() {
         'بيانات الدفع': o.paymentDetail || '',
         'لينك الدفع': o.paymentLink || '',
         'لينك الاستلام': o.deliveredFileUrl || '',
+        'المادة': o.subject || '',
         'تفاصيل الطلب': o.description || '',
         'رقم الفاتورة المرتبطة': o.invoiceNumber || '',
         'تاريخ الإنشاء': o.created ? new Date(o.created).toLocaleString('ar-EG') : ''
@@ -5005,6 +5037,61 @@ async function saveWheelCfg() {
         console.error(e);
         showToast('فشل الحفظ — غالبًا محتاج تضيف قاعدة appConfig في Firestore (تحت الجدول)', 'error');
     } finally { if (btn) btn.disabled = false; }
+}
+
+// =============================================================
+// المواد: بتظهر للطالب في قايمة "المادة" لما يسجّل طلب (اللي حالتها شغّالة بس)
+// =============================================================
+function refreshSubjects() {
+    const tb = document.getElementById('subjects-tbody'); if (!tb) return;
+    if (!subjects.length) { tb.innerHTML = `<tr><td colspan="5">${emptyState('📚', 'لسه مضفتش مواد')}</td></tr>`; return; }
+    tb.innerHTML = subjects.map((x, i) => `<tr>
+        <td data-l="#" class="mono">${i + 1}</td>
+        <td data-l="المادة"><b>${escapeHtml(x.name || '')}</b></td>
+        <td data-l="بنعمل المادة دي؟"><button class="btn ${x.active ? 'btn-primary' : 'btn-ghost'} btn-sm" type="button" onclick="toggleSubject('${x.id}')">${x.active ? '✅ بنعملها (ظاهرة للطالب)' : '⏸ مش بنعملها (مخفية)'}</button></td>
+        <td data-l="الترتيب"><div class="action-btns">
+            <button class="action-btn" title="فوق" ${i === 0 ? 'disabled' : ''} onclick="moveSubject('${x.id}',-1)">⬆️</button>
+            <button class="action-btn" title="تحت" ${i === subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject('${x.id}',1)">⬇️</button></div></td>
+        <td><div class="action-btns"><button class="action-btn edit" title="تعديل الاسم" onclick="renameSubject('${x.id}')">✏️</button>
+            <button class="action-btn delete" title="حذف" onclick="deleteSubject('${x.id}')">🗑️</button></div></td>
+    </tr>`).join('');
+}
+async function addSubjects() {
+    const ta = document.getElementById('subj-new');
+    const names = ta.value.split('\n').map(t => t.trim()).filter(Boolean);
+    if (!names.length) { showToast('اكتب اسم مادة على الأقل', 'error'); return; }
+    let next = subjects.reduce((m, x) => Math.max(m, x.order || 0), 0);
+    try {
+        const batch = db.batch();
+        names.forEach(n => { next += 1; batch.set(db.collection('subjects').doc(), { name: n, active: true, order: next, created: new Date().toISOString() }); });
+        await batch.commit();
+        ta.value = ''; showToast('تمت إضافة ' + names.length + ' مادة', 'success');
+    } catch (e) { console.error(e); showToast('فشلت الإضافة — غالبًا محتاج تضيف قاعدة subjects في Firestore', 'error'); }
+}
+async function toggleSubject(id) {
+    const x = subjects.find(s => s.id === id); if (!x) return;
+    try { await db.collection('subjects').doc(id).update({ active: !x.active }); } catch (e) { showToast('تعذر تغيير الحالة', 'error'); }
+}
+async function moveSubject(id, dir) {
+    const i = subjects.findIndex(s => s.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= subjects.length) return;
+    // بنعيد ترقيم الكل 1..n عشان الترتيب يفضل سليم حتى لو في أرقام مكررة
+    const arr = subjects.slice(); [arr[i], arr[j]] = [arr[j], arr[i]];
+    try {
+        const batch = db.batch();
+        arr.forEach((x, k) => batch.update(db.collection('subjects').doc(x.id), { order: k + 1 }));
+        await batch.commit();
+    } catch (e) { showToast('تعذر تغيير الترتيب', 'error'); }
+}
+async function renameSubject(id) {
+    const x = subjects.find(s => s.id === id); if (!x) return;
+    const n = (prompt('اسم المادة:', x.name || '') || '').trim(); if (!n || n === x.name) return;
+    try { await db.collection('subjects').doc(id).update({ name: n }); showToast('تم التعديل', 'success'); } catch (e) { showToast('تعذر التعديل', 'error'); }
+}
+async function deleteSubject(id) {
+    const x = subjects.find(s => s.id === id); if (!x) return;
+    if (!confirm('تحذف مادة "' + (x.name || '') + '"؟ (الطلبات القديمة هتفضل محتفظة باسمها)')) return;
+    try { await db.collection('subjects').doc(id).delete(); showToast('تم الحذف', 'success'); } catch (e) { showToast('تعذر الحذف', 'error'); }
 }
 </script>
 
