@@ -1045,6 +1045,13 @@
     .np-err{ color:var(--danger); word-break:break-all; direction:ltr; text-align:left; font-size:11.5px; }
     .np-diagrow{ display:flex; gap:8px; margin-top:8px; }
     .np-diagrow button{ flex:1; border:none; border-radius:10px; padding:9px 6px; font-family:inherit; font-size:12px; font-weight:800; cursor:pointer; background:var(--teal-500); color:#06231f; }
+    .pf-appinfo{ width:100%; display:flex; align-items:center; gap:12px; margin-top:14px; padding:14px 16px; border:1px solid var(--border); background:var(--paper); border-radius:16px; cursor:pointer; font-family:inherit; text-align:right; color:var(--ink-900); }
+    .pf-appinfo .ic{ font-size:22px; } .pf-appinfo div{ flex:1; } .pf-appinfo b{ display:block; font-size:14px; } .pf-appinfo small{ color:var(--ink-500); font-size:12px; font-weight:700; } .pf-appinfo i{ font-style:normal; font-size:22px; color:var(--ink-400); }
+    #upd-ov{ z-index:3000; }
+    .ai-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--border); font-size:13.5px; }
+    .ai-row b{ direction:ltr; }
+    .ai-btn{ width:100%; margin-top:10px; border:none; border-radius:12px; padding:12px; font-family:inherit; font-weight:800; font-size:13.5px; cursor:pointer; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); color:#fff; }
+    .ai-btn.alt{ background:var(--paper); color:var(--ink-900); border:1px solid var(--border); }
     .remember-row{ display:flex; align-items:center; gap:8px; margin:2px 0 14px; font-size:13px; font-weight:700; color:var(--ink-700); cursor:pointer; user-select:none; }
     .remember-row input{ width:18px; height:18px; margin:0; accent-color:var(--teal-500); cursor:pointer; }
     .wl-hero .bal small.wl-egp{ font-size:12px; font-weight:700; color:#d1fae5; opacity:.95; margin-inline-start:4px; font-family:inherit; }
@@ -1506,6 +1513,7 @@
             </div>
             <p class="pf-note">🔒 الإيميل ورقم التليفون ثابتين ومرتبطين بحسابك. السنة والكلية والجامعة بتتحط تلقائي في أي طلب جديد.</p>
             <button type="button" class="submit-btn" id="pf-save" onclick="saveProfile()">💾 حفظ التعديلات</button>
+            <button type="button" class="pf-appinfo" onclick="appInfoOpen()"><span class="ic">ℹ️</span><div><b>معلومات التطبيق</b><small id="pf-ver">الإصدار —</small></div><i>‹</i></button>
         </div>
         <div id="wallet-view" class="lookup-card" style="display:none;">
         <button type="button" class="page-back" onclick="showView('profile')">→ رجوع لحسابي</button>
@@ -1913,6 +1921,69 @@
         window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
 
+    /* ---------- إصدار التطبيق + التحديث الإجباري (رقم الإصدار بيتغيّر من APP_VERSION في sw.js بس) ---------- */
+    const VER_KEY = 'studypro_app_ver';
+    let serverVer = null, lastVerCheck = 0;
+    if (/[?&]u=\d+/.test(location.search)){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
+    function curVer(){ try{ return localStorage.getItem(VER_KEY) || ''; }catch(e){ return ''; } }
+    function paintVer(){ const el = document.getElementById('pf-ver'); if (el) el.textContent = 'الإصدار v' + (curVer() || serverVer || '—'); }
+    async function fetchServerVer(){
+        const r = await fetch('sw.js?_=' + Date.now(), { cache: 'no-store' }); const t = await r.text();
+        const m = t.match(/APP_VERSION\s*=\s*'([^']+)'/); return m ? m[1] : null;
+    }
+    async function checkAppVersion(force){
+        const now = Date.now(); if (!force && now - lastVerCheck < 5 * 60 * 1000) return null; lastVerCheck = now;
+        try{
+            const v = await fetchServerVer(); if (!v) return null; serverVer = v;
+            const cur = curVer();
+            if (!cur){ try{ localStorage.setItem(VER_KEY, v); }catch(e){} paintVer(); return false; }   // أول تشغيل: بنسجّل الإصدار الحالي
+            if (cur !== v){ showUpdateGate(v); return true; }
+            paintVer(); return false;
+        }catch(e){ return null; }
+    }
+    function showUpdateGate(v){
+        let o = document.getElementById('upd-ov');
+        if (!o){ o = document.createElement('div'); o.id = 'upd-ov'; o.className = 'sp-ov'; document.body.appendChild(o); }
+        o.innerHTML = '<div class="sp-card"><div style="font-size:50px;line-height:1.2">🔄</div><h2>في تحديث جديد للتطبيق</h2>' +
+            '<p class="sp-sub">الإصدار <b dir="ltr">v' + nEsc(v) + '</b> جاهز. التحديث بياخد ثواني وبعده تكمّل عادي.</p>' +
+            '<button type="button" class="ai-btn" id="upd-btn" onclick="applyAppUpdate()">تحديث الآن</button></div>';
+        o.classList.add('show');
+    }
+    async function applyAppUpdate(){
+        const b = document.getElementById('upd-btn'); if (b){ b.disabled = true; b.textContent = 'جاري التحديث...'; }
+        try{ if ('serviceWorker' in navigator){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.update().catch(() => {}))); } }catch(e){}
+        try{ if (window.caches){ const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } }catch(e){}
+        try{ localStorage.setItem(VER_KEY, serverVer || ''); }catch(e){}
+        location.replace(location.pathname + '?u=' + Date.now() + location.hash);
+    }
+    function appInfoOpen(){
+        let o = document.getElementById('appinfo-ov');
+        if (!o){ o = document.createElement('div'); o.id = 'appinfo-ov'; o.className = 'sp-ov'; document.body.appendChild(o); o.addEventListener('click', (e) => { if (e.target === o) o.classList.remove('show'); }); }
+        const granted = ('Notification' in window) && Notification.permission === 'granted';
+        const canPush = pushReady();
+        o.innerHTML = '<div class="sp-card"><button class="sp-x" onclick="document.getElementById(\'appinfo-ov\').classList.remove(\'show\')" aria-label="إغلاق">✕</button>' +
+            '<h2>ℹ️ معلومات التطبيق</h2><p class="sp-sub">StudyPro</p>' +
+            '<div class="ai-row"><span>رقم الإصدار</span><b>v' + nEsc(curVer() || serverVer || '—') + '</b></div>' +
+            '<button type="button" class="ai-btn" onclick="appInfoCheck(this)">🔄 التحقق من وجود تحديث</button>' +
+            (canPush ? ('<div class="ai-row" style="margin-top:14px"><span>إشعارات الموبايل</span><b style="direction:rtl">' + (granted ? '✅ مفعّلة' : 'مش مفعّلة') + '</b></div>' +
+                (granted ? '' : '<button type="button" class="ai-btn" onclick="appInfoEnable()">🔔 تفعيل الإشعارات</button>') +
+                '<div id="np-diag" class="np-diag" style="margin-top:10px"></div>') : '<p class="sp-sub" style="margin-top:12px">إشعارات الموبايل مش مدعومة على المتصفح ده.</p>') +
+            '</div>';
+        o.classList.add('show');
+        if (canPush && granted) pushDiagRun();
+    }
+    async function appInfoCheck(btn){
+        btn.disabled = true; const t = btn.textContent; btn.textContent = 'بنتحقق...';
+        const r = await checkAppVersion(true);
+        btn.disabled = false; btn.textContent = t;
+        if (r === false) showToast('أنت على آخر إصدار ✅');
+        else if (r === null) showToast('مقدرناش نتحقق دلوقتي، جرب تاني');
+    }
+    async function appInfoEnable(){ try{ await enablePushClick(); }catch(e){} appInfoOpen(); }
+    window.addEventListener('load', () => { paintVer(); setTimeout(() => checkAppVersion(true), 1200); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppVersion(false); });
+    setInterval(() => checkAppVersion(false), 10 * 60 * 1000);
+
     maybeShowInstallBar();
 
     // =====================================================================
@@ -1973,15 +2044,7 @@
                 (n.body ? '<p>' + nEsc(n.body) + '</p>' : '') + '<small>' + nEsc(when) + '</small></div>';
         }).join('');
     }
-    function paintPushBox(){
-        const box = document.getElementById('np-push'); if (!box) return;
-        if (!pushReady()){ box.innerHTML = ''; return; }
-        let h = '';
-        if (Notification.permission === 'denied') h = '<div class="np-hint">إشعارات الموبايل متقفلة. فعّلها من إعدادات التطبيق/المتصفح على موبايلك وبعدين ارجع هنا.</div>';
-        else if (Notification.permission !== 'granted') h = '<button type="button" class="np-pbtn" onclick="enablePushClick()">🔔 فعّل إشعارات الموبايل</button>';
-        h += '<button type="button" class="np-diagbtn" onclick="pushDiagRun()">🔧 فحص إشعارات الموبايل</button><div id="np-diag" class="np-diag"></div>';
-        box.innerHTML = h;
-    }
+    function paintPushBox(){ const box = document.getElementById('np-push'); if (box) box.innerHTML = ''; }   // أدوات الإشعارات اتنقلت لـ "معلومات التطبيق" في حسابي
     async function pushDiagRun(){
         const box = document.getElementById('np-diag'); if (!box) return;
         box.innerHTML = 'بنفحص...';
