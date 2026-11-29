@@ -3280,6 +3280,7 @@ applyTheme();
                 </div>
             </div>`;
         resultBox.querySelector('.identity-confirm-btn').addEventListener('click', () => {
+            if (opts.onConfirm){ opts.onConfirm(); return; }
             if (opts.phoneAlreadyVerified){
                 // Reached here by searching with a phone number — that phone number IS
                 // the verification, so skip the extra phone-confirm step and go straight
@@ -3299,7 +3300,7 @@ applyTheme();
         });
         resultBox.querySelector('.identity-deny-btn').addEventListener('click', () => {
             resultBox.innerHTML = '';
-            const codeInput = document.getElementById('lookup-code');
+            const codeInput = document.getElementById(opts.codeInputId || 'lookup-code');
             codeInput.value = '';
             codeInput.focus();
         });
@@ -3437,23 +3438,12 @@ applyTheme();
                         <div class="s-label">مفيش طلب بالكود ده</div>
                         <div class="s-meta">اتأكد إنك كتبت كود الطلب صح زي ما وصلك بالظبط بعد التسجيل.</div>
                     </div>`;
-            } else if (order.paymentLink){
-                resultBox.innerHTML = `
-                    <div class="status-result accepted">
-                        <div class="s-icon">💳</div>
-                        <div class="s-label">لينك الدفع جاهز</div>
-                        <div class="s-meta">اضغط على الزرار عشان تكمل عملية الدفع.</div>
-                        <div style="margin-top:14px;">
-                            <a class="telegram-btn" style="display:inline-flex;" href="${escapeAttr(order.paymentLink)}" target="_blank" rel="noopener">💳 الدفع الآن</a>
-                        </div>
-                    </div>`;
             } else {
-                resultBox.innerHTML = `
-                    <div class="status-result waiting">
-                        <div class="s-icon">⏳</div>
-                        <div class="s-label">لينك الدفع لسه مش جاهز</div>
-                        <div class="s-meta">هيتحط قريب، جرب تاني بعد شوية أو تواصل معانا.</div>
-                    </div>`;
+                // الأول بيانات صاحب الطلب ("ايوا دي بياناتي" / "مش أنا")، وبعدها لينك الدفع
+                renderIdentityGate(resultBox, order, 'order', {
+                    codeInputId: 'payment-code',
+                    onConfirm: () => renderPaymentResult(resultBox, order)
+                });
             }
         }catch(err){
             console.error(err);
@@ -3465,6 +3455,26 @@ applyTheme();
                 </div>`;
         }
         btn.disabled = false; btn.textContent = 'عرض';
+    }
+    function renderPaymentResult(resultBox, order){
+        if (order.paymentLink){
+            resultBox.innerHTML = `
+                <div class="status-result accepted">
+                    <div class="s-icon">💳</div>
+                    <div class="s-label">لينك الدفع جاهز</div>
+                    <div class="s-meta">اضغط على الزرار عشان تكمل عملية الدفع.</div>
+                    <div style="margin-top:14px;">
+                        <a class="telegram-btn" style="display:inline-flex;" href="${escapeAttr(order.paymentLink)}" target="_blank" rel="noopener">💳 الدفع الآن</a>
+                    </div>
+                </div>`;
+        } else {
+            resultBox.innerHTML = `
+                <div class="status-result waiting">
+                    <div class="s-icon">⏳</div>
+                    <div class="s-label">لينك الدفع لسه مش جاهز</div>
+                    <div class="s-meta">هيتحط قريب، جرب تاني بعد شوية أو تواصل معانا.</div>
+                </div>`;
+        }
     }
     document.getElementById('payment-code').addEventListener('keydown', (e) => {
         if (e.key === 'Enter'){ e.preventDefault(); lookupPaymentLink(); }
