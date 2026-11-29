@@ -1282,6 +1282,12 @@
                         <option value="" disabled selected>-- اختر الخدمة --</option>
                     </select>
                 </div>
+                <div class="field" id="subject-field" style="display:none;">
+                    <label>المادة <span class="req">*</span></label>
+                    <select id="f-subject">
+                        <option value="" disabled selected>-- اختر المادة --</option>
+                    </select>
+                </div>
                 <div class="fs-title"><span class="n">3</span>الدفع</div>
                 <div class="field">
                     <label> طريقة الدفع التي تفضلها  <span class="req">*</span></label>
@@ -1557,6 +1563,25 @@
         opt.value = s; opt.textContent = s;
         serviceSelect.appendChild(opt);
     });
+
+    // ---- المواد (من الأدمن): بتظهر المواد اللي "بنعملها" بس بالترتيب. لو مفيش مواد الحقل بيتخفي ومش بيبقى إجباري ----
+    (function(){
+        const field = document.getElementById('subject-field'), sel = document.getElementById('f-subject');
+        function paint(list){
+            const cur = sel.value;
+            sel.innerHTML = '<option value="" disabled selected>-- اختر المادة --</option>';
+            list.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+            if (cur && list.indexOf(cur) !== -1) sel.value = cur;
+            const has = list.length > 0;
+            field.style.display = has ? '' : 'none';
+            sel.required = has;
+        }
+        try{
+            db.collection('subjects').where('active', '==', true).onSnapshot(snap => {
+                paint(snap.docs.map(d => d.data()).sort((a, b) => (a.order || 0) - (b.order || 0)).map(x => x.name).filter(Boolean));
+            }, err => { console.warn('subjects', err); paint([]); });
+        }catch(e){ paint([]); }
+    })();
 
     // ---- Force English digits only (no Arabic/Persian numerals) ----
     // Converts ٠-٩ (Arabic-Indic) and ۰-۹ (Eastern Arabic-Indic/Persian) to 0-9 live as the
@@ -2813,6 +2838,7 @@ applyTheme();
         const name = document.getElementById('f-name').value.trim();
         const phone = document.getElementById('f-phone').value.trim();
         const service = document.getElementById('f-service').value;
+        const subject = document.getElementById('f-subject').value;
         const email = document.getElementById('f-email').value.trim();
         const level = document.getElementById('f-level').value.trim();
         const university = document.getElementById('f-university').value.trim();
@@ -2827,6 +2853,11 @@ applyTheme();
 
         if (!name || !phone || !service || !email || !payment){
             showToast('من فضلك املأ الاسم ورقم التليفون والإيميل والخدمة وطريقة الدفع');
+            return;
+        }
+
+        if (document.getElementById('subject-field').style.display !== 'none' && !subject){
+            showToast('من فضلك اختار المادة');
             return;
         }
 
@@ -2864,6 +2895,7 @@ applyTheme();
                 college: college,
                 items: [{ service: service, price: 0, qty: 1, promo: promoCode, discount: 0, total: 0 }],
                 service: service,
+                subject: subject || '',
                 subtotal: 0,
                 discountTotal: 0,
                 price: 0,
@@ -3261,7 +3293,7 @@ applyTheme();
         // Order details shown live on either "service" (order) or "subject" (invoice)
         // for the requested service(s), and "description" (order) or "notes" (invoice)
         // for whatever extra details the student typed when registering the request.
-        const serviceText = kind === 'invoice' ? (record.subject || '') : (record.service || '');
+        const serviceText = kind === 'invoice' ? (record.subject || '') : ((record.service || '') + (record.subject ? ' — ' + record.subject : ''));
         const detailsText = kind === 'invoice' ? (record.notes || '') : (record.description || '');
         resultBox.innerHTML = `
             <div class="status-result identity-check">
@@ -3704,7 +3736,7 @@ applyTheme();
         const fld = id => f(id).closest('.field');
         const rowOf = id => f(id).closest('.row2');
         const defs = [
-            { t:'الخدمة', h:'اختار الخدمة المطلوبة', sub:'حدّد نوع الخدمة، ولو معاك كود خصم اكتبه.', nodes:[fld('f-service'), fld('f-promo')] },
+            { t:'الخدمة', h:'اختار الخدمة المطلوبة', sub:'حدّد نوع الخدمة، ولو معاك كود خصم اكتبه.', nodes:[fld('f-service'), fld('f-subject'), fld('f-promo')] },
             { t:'بياناتك', h:'بياناتك الشخصية', sub:'بنستخدمها للتواصل معاك بخصوص طلبك.', nodes:[rowOf('f-name'), rowOf('f-level'), rowOf('f-email')] },
             { t:'التفاصيل', h:'تفاصيل الطلب والدفع', sub:'اكتب تفاصيل طلبك واختار طريقة الدفع.', nodes:[fld('f-notes'), fld('f-payment'), f('wallet-field'), f('fawry-field')] },
             { t:'المراجعة', h:'راجع بياناتك وأرسل', sub:'اتأكد إن كل حاجة صح قبل الإرسال.', nodes:[] }
@@ -3728,7 +3760,7 @@ applyTheme();
         const val = id => { const e = f(id); return e ? e.value.trim() : ''; };
         const sel = id => { const e = f(id); return e && e.selectedIndex > 0 ? e.options[e.selectedIndex].text : ''; };
         function fill(){
-            const rows = [['الخدمة', sel('f-service'), 0], ['كود الخصم', val('f-promo'), 0], ['الاسم', val('f-name'), 1], ['التليفون', val('f-phone'), 1], ['المرحلة', val('f-level'), 1], ['الكلية', val('f-college'), 1], ['الجامعة', val('f-university'), 1], ['الإيميل', val('f-email'), 1], ['التفاصيل', val('f-notes'), 2], ['طريقة الدفع', sel('f-payment'), 2]];
+            const rows = [['الخدمة', sel('f-service'), 0], ['المادة', sel('f-subject'), 0], ['كود الخصم', val('f-promo'), 0], ['الاسم', val('f-name'), 1], ['التليفون', val('f-phone'), 1], ['المرحلة', val('f-level'), 1], ['الكلية', val('f-college'), 1], ['الجامعة', val('f-university'), 1], ['الإيميل', val('f-email'), 1], ['التفاصيل', val('f-notes'), 2], ['طريقة الدفع', sel('f-payment'), 2]];
             if (f('wallet-field').style.display !== 'none') rows.push(['رقم المحفظة', val('f-wallet-number'), 2]);
             if (f('fawry-field').style.display !== 'none') rows.push(['موبايل فوري', val('f-fawry-phone'), 2]);
             review.innerHTML = rows.filter(r => r[1]).map(r => `<div><span>${r[0]}</span><b>${escapeAttr(r[1])}</b><button type="button" class="edit" onclick="wizGo(${r[2]})">تعديل</button></div>`).join('');
