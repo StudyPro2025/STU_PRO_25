@@ -268,11 +268,12 @@
     .nbell{ position:relative; }
     .nb-dot{ position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; display:none; align-items:center; justify-content:center; line-height:1; }
     .nb-dot.show{ display:inline-flex; }
-    .np-overlay{ display:none; position:fixed; inset:0; z-index:1500; background:rgba(6,10,20,.35); align-items:flex-start; justify-content:flex-start; padding:66px 12px 0; }
-    .np-overlay.show{ display:flex; }
-    .np-sheet{ width:100%; max-width:420px; max-height:calc(100vh - 90px); background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:0 18px 50px rgba(6,10,20,.35); transform-origin:top left; display:flex; flex-direction:column; animation:npDrop .22s ease both; }
+    .np-overlay{ display:none; position:fixed; inset:0; z-index:1500; background:rgba(6,10,20,.35); }
+    .np-overlay.show{ display:block; }
+    .np-sheet{ position:absolute; left:12px; top:66px; width:min(420px,calc(100vw - 24px)); max-height:calc(100vh - 90px); background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:0 18px 50px rgba(6,10,20,.35); transform-origin:top left; display:flex; flex-direction:column; animation:npDrop .22s ease both; }
     @keyframes npDrop{ from{ opacity:0; transform:translateY(-10px) scale(.96); } to{ opacity:1; transform:none; } }
     .np-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--border); font-size:15px; color:var(--ink-900); }
+    .np-head .np-markall{ width:auto !important; height:auto !important; padding:6px 10px; margin-inline-start:auto; margin-inline-end:8px; font-family:inherit; font-size:12px; font-weight:800; color:var(--teal-600) !important; background:rgba(16,185,129,.12) !important; }
     .np-head button{ border:none; background:var(--paper); color:var(--ink-700); width:32px; height:32px; border-radius:10px; font-size:15px; cursor:pointer; }
     .np-push{ padding:0 18px; }
     .np-push .np-pbtn{ width:100%; margin-top:12px; border:none; border-radius:12px; padding:11px; font-family:inherit; font-weight:800; font-size:13px; cursor:pointer; background:linear-gradient(135deg,var(--teal-500),var(--teal-600)); color:#06231f; }
@@ -1065,7 +1066,7 @@
 
 <div class="np-overlay" id="notif-panel" onclick="if(event.target===this)closeNotifPanel()">
     <div class="np-sheet" role="dialog" aria-label="الإشعارات">
-        <div class="np-head"><b>🔔 الإشعارات</b><button type="button" onclick="closeNotifPanel()" aria-label="إغلاق">✕</button></div>
+        <div class="np-head"><b>🔔 الإشعارات</b><button type="button" class="np-markall" id="np-markall" onclick="markAllNotifsRead()" style="display:none">✓ تعليم الكل كمقروء</button><button type="button" onclick="closeNotifPanel()" aria-label="إغلاق">✕</button></div>
         <div class="np-push" id="np-push"></div>
         <div class="np-list" id="np-list"></div>
     </div>
@@ -1216,8 +1217,7 @@
         <div id="coins-card" class="coins-card">
             <div class="cc-ic">🪙</div>
             <div class="cc-tx"><b>اكسب Coins مع StudyPro</b><div>رصيدك الحالي: <b class="wc-bal">0</b> Coins — شارك رابطك مع أصدقائك واستبدل عملاتك بخصومات.</div></div>
-            <button type="button" class="cc-btn" onclick="openWallet()">شارك الآن / المكافآت</button>
-            <button type="button" class="cc-btn wheel" onclick="openWheel()">🎡 عجلة الحظ</button>
+            <button type="button" class="cc-btn" onclick="openWallet()">🪙 افتح محفظة العملات</button>
             <button type="button" class="info-i" onclick="coinInfoOpen()" aria-label="إيه هي العملات؟" title="إيه هي العملات؟">i</button>
         </div>
             <div class="dash" id="dash">
@@ -1988,15 +1988,35 @@
         catch(e){ window.__pushErr = String(e && (e.code || e.message || e)); showToast('فشل تسجيل الجهاز', 4500); }
         pushDiagRun();
     }
+    function placeNotifSheet(){
+        const sh = document.querySelector('#notif-panel .np-sheet'), bell = document.getElementById('nbell'); if (!sh) return;
+        const vw = document.documentElement.clientWidth, w = Math.min(420, vw - 24);
+        let left = 12, top = 66;
+        if (bell && bell.offsetParent !== null){
+            const r = bell.getBoundingClientRect();
+            left = Math.max(12, Math.min(r.right - w, vw - w - 12)); top = Math.round(r.bottom + 10);
+        }
+        sh.style.left = left + 'px'; sh.style.top = top + 'px'; sh.style.width = w + 'px'; sh.style.maxHeight = 'calc(100vh - ' + (top + 16) + 'px)';
+    }
+    function markAllNotifsRead(){
+        npUnreadIds = [];
+        saveNotifSeen((notifSeenList() || []).concat(notifItems.map((n) => n.id)));
+        const dot = document.getElementById('nb-dot'); if (dot) dot.classList.remove('show');
+        const mb = document.getElementById('np-markall'); if (mb) mb.style.display = 'none';
+        paintNotifList();
+    }
     function openNotifPanel(){
         npUnreadIds = unreadNotifs().map((n) => n.id);
         paintPushBox();
+        placeNotifSheet();
         document.getElementById('notif-panel').classList.add('show');
         paintNotifList();
+        const mb = document.getElementById('np-markall'); if (mb) mb.style.display = npUnreadIds.length ? '' : 'none';
         saveNotifSeen((notifSeenList() || []).concat(notifItems.map((n) => n.id)));
         const dot = document.getElementById('nb-dot'); if (dot) dot.classList.remove('show');
     }
     function closeNotifPanel(){ document.getElementById('notif-panel').classList.remove('show'); npUnreadIds = []; }
+    window.addEventListener('resize', () => { const o = document.getElementById('notif-panel'); if (o && o.classList.contains('show')) placeNotifSheet(); });
 
     function waitForAuthUser(ms){
         if (auth.currentUser) return Promise.resolve(auth.currentUser);
