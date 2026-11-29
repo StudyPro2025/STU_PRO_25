@@ -1095,6 +1095,23 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
 .acc-crumb a{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; background:var(--surface); border:1px solid var(--border); color:var(--ink-700); font-weight:700; cursor:pointer; text-decoration:none; }
 .acc-crumb a:hover{ border-color:var(--teal-500); color:var(--teal-600); }
 .acc-crumb b{ color:var(--ink-900); }
+
+.nav-hidden{ display:none !important; }
+.acc-tools{ margin-right:auto; display:flex; gap:10px; z-index:1; }
+.acc-tool{ position:relative; width:48px; height:48px; border-radius:14px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.12); color:#fff; font-size:21px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s ease, transform .15s ease; }
+.acc-tool:hover{ background:rgba(255,255,255,.24); transform:translateY(-2px); }
+.acc-tool-dot{ position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; padding:0 5px; border-radius:99px; background:#ef4444; color:#fff; font-family:var(--font-mono); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.acc-tool-dot[data-zero="1"]{ display:none; }
+.acc-edit{ border:none; background:rgba(255,255,255,.14); color:#fff; width:28px; height:28px; border-radius:8px; font-size:14px; cursor:pointer; vertical-align:middle; margin-right:6px; }
+.acc-edit:hover{ background:rgba(255,255,255,.26); }
+.acc-avatar{ font-size:28px; font-weight:800; }
+.ntf-det{ margin-top:18px; border:1px solid var(--border); border-radius:14px; background:var(--paper); }
+.ntf-det > summary{ cursor:pointer; padding:13px 16px; font-size:13.5px; font-weight:800; color:var(--ink-900); list-style:none; }
+.ntf-det > summary::-webkit-details-marker{ display:none; }
+.ntf-det[open] > summary{ border-bottom:1px solid var(--border); }
+.ntf-det > :not(summary){ margin:14px 16px 16px; }
+.ntf-det .sub{ font-size:12.5px; color:var(--ink-500); line-height:1.8; margin-top:14px; }
+@media (max-width:640px){ .acc-hero{ flex-wrap:wrap; } .acc-tools{ margin-right:0; width:100%; justify-content:flex-start; } }
 </style>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
@@ -1193,6 +1210,9 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
                 <span class="nav-icon">🎫</span> البروموكود
                 <span class="nav-count" id="nav-count-promocodes">0</span>
             </a>
+            <a href="#" class="nav-item" data-page="subjects">
+                <span class="nav-icon">📚</span> المواد
+            </a>
 
             <div class="nav-section-label">حسابي</div>
             <a href="#" class="nav-item nav-parent" data-page="account">
@@ -1214,17 +1234,11 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
                 <a href="#" class="nav-item nav-sub" data-page="wheel">
                     <span class="nav-icon">🎡</span> عجلة الحظ
                 </a>
-                <a href="#" class="nav-item nav-sub" data-page="subjects">
-                    <span class="nav-icon">📚</span> المواد
-                </a>
                 <a href="#" class="nav-item nav-sub" data-page="ratings">
                     <span class="nav-icon">⭐</span> تقييمات الطلاب
                     <span class="nav-count" id="nav-count-ratings">0</span>
                 </a>
-                <a href="#" class="nav-item nav-sub" data-page="notifications">
-                    <span class="nav-icon">🔔</span> الإشعارات
-                </a>
-                <a href="#" class="nav-item nav-sub" data-page="trash">
+                <a href="#" class="nav-item nav-sub nav-hidden" data-page="trash">
                     <span class="nav-icon">🗑️</span> سلة المهملات
                     <span class="nav-count" id="nav-count-trash">0</span>
                 </a>
@@ -1692,16 +1706,20 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
             <!-- ============ Account hub ============ -->
             <section id="page-account" class="page">
                 <div class="acc-hero">
-                    <div class="acc-avatar">👤</div>
+                    <div class="acc-avatar" id="acc-avatar">ز</div>
                     <div>
-                        <div class="page-eyebrow">MY ACCOUNT</div>
-                        <h1>حسابي</h1>
+                        <div class="page-eyebrow">حسابي</div>
+                        <h1>أهلاً، <span id="acc-name">زياد</span> <button type="button" class="acc-edit" onclick="accEditName()" title="تعديل الاسم">✎</button></h1>
                         <p>كل أدوات إدارة المنصة والمستخدمين والمكافآت في مكان واحد</p>
+                    </div>
+                    <div class="acc-tools">
+                        <button type="button" class="acc-tool" onclick="openNtfModal()" title="إرسال إشعار للطلاب">🔔</button>
+                        <button type="button" class="acc-tool" onclick="accGo('trash')" title="سلة المهملات">🗑️<span class="acc-tool-dot" data-count-src="nav-count-trash">0</span></button>
                     </div>
                 </div>
 
                 <div class="acc-group">
-                    <div class="acc-group-title">المستخدمين والمكافآت</div>
+                    <div class="acc-group-title">إدارة المنصة</div>
                     <div class="acc-grid">
                     <a href="#" class="acc-card" onclick="accGo('students'); return false;">
                         <span class="acc-ic" style="--c:#3b82f6">👥</span>
@@ -1723,90 +1741,11 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
                         <div class="acc-txt"><b>عجلة الحظ</b><small>إعدادات العجلة وجوائزها</small></div>
                         <span class="acc-arrow">←</span>
                     </a>
-                    </div>
-                </div>
-
-                <div class="acc-group">
-                    <div class="acc-group-title">المحتوى والتواصل</div>
-                    <div class="acc-grid">
-                    <a href="#" class="acc-card" onclick="accGo('subjects'); return false;">
-                        <span class="acc-ic" style="--c:#14b8a6">📚</span>
-                        <div class="acc-txt"><b>المواد</b><small>المواد الدراسية المتاحة للطلاب</small></div>
-                        <span class="acc-arrow">←</span>
-                    </a>
                     <a href="#" class="acc-card" onclick="accGo('ratings'); return false;">
                         <span class="acc-ic" style="--c:#eab308">⭐</span>
                         <div class="acc-txt"><b>تقييمات الطلاب</b><small>آراء الطلاب في الخدمة</small></div>
                         <span class="acc-badge" data-count-src="nav-count-ratings">0</span><span class="acc-arrow">←</span>
                     </a>
-                    <a href="#" class="acc-card" onclick="accGo('notifications'); return false;">
-                        <span class="acc-ic" style="--c:#10b981">🔔</span>
-                        <div class="acc-txt"><b>الإشعارات</b><small>ابعت إشعارات للطلاب وتابع السجل</small></div>
-                        <span class="acc-arrow">←</span>
-                    </a>
-                    </div>
-                </div>
-
-                <div class="acc-group">
-                    <div class="acc-group-title">النظام</div>
-                    <div class="acc-grid">
-                    <a href="#" class="acc-card" onclick="accGo('trash'); return false;">
-                        <span class="acc-ic" style="--c:#ef4444">🗑️</span>
-                        <div class="acc-txt"><b>سلة المهملات</b><small>العناصر المحذوفة واسترجاعها</small></div>
-                        <span class="acc-badge" data-count-src="nav-count-trash">0</span><span class="acc-arrow">←</span>
-                    </a>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ============ Notifications ============ -->
-            <section id="page-notifications" class="page">
-                <div class="page-header">
-                    <div>
-                        <div class="page-eyebrow">NOTIFICATIONS</div>
-                        <h1>الإشعارات</h1>
-                        <p>ابعت إشعار للطلاب: بيظهر جوه التطبيق وبيوصل على الموبايل كإشعار خارجي</p>
-                    </div>
-                </div>
-
-                <div class="table-card ntf-card">
-                    <h3>📤 إرسال إشعار جديد</h3>
-                    <div class="ntf-grid">
-                        <label>الإرسال إلى
-                            <select id="ntf-target" onchange="ntfTargetChange()">
-                                <option value="all">كل الطلاب</option>
-                                <option value="student">طالب محدد</option>
-                            </select>
-                        </label>
-                        <label id="ntf-student-wrap" style="display:none;">الطالب
-                            <input id="ntf-student" list="ntf-students-list" placeholder="ابحث بالاسم أو رقم التليفون" autocomplete="off">
-                            <datalist id="ntf-students-list"></datalist>
-                        </label>
-                        <label class="full">العنوان
-                            <input id="ntf-title" maxlength="80" placeholder="مثال: عرض خاص لفترة محدودة">
-                        </label>
-                        <label class="full">نص الإشعار
-                            <textarea id="ntf-body" rows="3" maxlength="240" placeholder="اكتب الرسالة اللي هتوصل للطلاب"></textarea>
-                        </label>
-                    </div>
-                    <button class="btn btn-teal" id="ntf-send-btn" onclick="sendNotification()">📤 إرسال الإشعار</button>
-                    <div class="ntf-status" id="ntf-send-status"></div>
-                </div>
-
-                <div class="table-card ntf-card">
-                    <h3>📱 إشعارات الموبايل بتاعتك (الأدمن)</h3>
-                    <p class="sub">فعّلها على موبايلك عشان يجيلك إشعار خارجي أول ما طالب يسجّل طلب جديد. اكتب مفتاح الإرسال (ADMIN_KEY اللي حطيته في الـ Worker) مرة واحدة على كل جهاز.</p>
-                    <input type="password" class="ntf-key" id="ntf-admin-key" placeholder="مفتاح الإرسال" autocomplete="off">
-                    <div style="margin-top:12px;"><button class="btn btn-ghost" onclick="adminEnablePush()">🔔 فعّل إشعارات الأدمن على الجهاز ده</button></div>
-                    <div class="ntf-status" id="ntf-push-status"></div>
-                </div>
-
-                <div class="table-card">
-                    <div class="table-wrap">
-                        <table class="data-table">
-                            <thead><tr><th>التاريخ</th><th>إلى</th><th>العنوان</th><th>النص</th><th>إجراءات</th></tr></thead>
-                            <tbody id="ntf-tbody"></tbody>
-                        </table>
                     </div>
                 </div>
             </section>
@@ -1846,6 +1785,56 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
 
         </div>
     </main>
+</div>
+
+<!-- ============ Notification compose modal ============ -->
+<div id="ntf-modal" class="modal-overlay" onclick="if(event.target===this)closeModal('ntf-modal')">
+    <div class="modal-box modal-lg">
+        <div class="modal-head">
+            <h2>🔔 إرسال إشعار للطلاب</h2>
+            <button class="modal-close" onclick="closeModal('ntf-modal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="ntf-grid">
+                <label>الإرسال إلى
+                    <select id="ntf-target" onchange="ntfTargetChange()">
+                        <option value="all">كل الطلاب</option>
+                        <option value="student">طالب محدد</option>
+                    </select>
+                </label>
+                <label id="ntf-student-wrap" style="display:none;">الطالب
+                    <input id="ntf-student" list="ntf-students-list" placeholder="ابحث بالاسم أو رقم التليفون" autocomplete="off">
+                    <datalist id="ntf-students-list"></datalist>
+                </label>
+                <label class="full">عنوان الرسالة
+                    <input id="ntf-title" maxlength="80" placeholder="مثال: عرض خاص لفترة محدودة">
+                </label>
+                <label class="full">موضوع الرسالة
+                    <textarea id="ntf-body" rows="3" maxlength="240" placeholder="اكتب الرسالة اللي هتوصل للطلاب"></textarea>
+                </label>
+            </div>
+            <button class="btn btn-teal" id="ntf-send-btn" onclick="sendNotification()">📤 إرسال الإشعار</button>
+            <div class="ntf-status" id="ntf-send-status"></div>
+
+            <details class="ntf-det">
+                <summary>📜 آخر الإشعارات المبعوتة</summary>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>التاريخ</th><th>إلى</th><th>العنوان</th><th>النص</th><th>إجراءات</th></tr></thead>
+                        <tbody id="ntf-tbody"></tbody>
+                    </table>
+                </div>
+            </details>
+
+            <details class="ntf-det">
+                <summary>📱 إشعارات الموبايل بتاعتي (الأدمن)</summary>
+                <p class="sub">فعّلها على موبايلك عشان يجيلك إشعار خارجي أول ما طالب يسجّل طلب جديد. اكتب مفتاح الإرسال (ADMIN_KEY) مرة واحدة على كل جهاز.</p>
+                <input type="password" class="ntf-key" id="ntf-admin-key" placeholder="مفتاح الإرسال" autocomplete="off">
+                <div style="margin-top:12px;"><button class="btn btn-ghost" onclick="adminEnablePush()">🔔 فعّل إشعارات الأدمن على الجهاز ده</button></div>
+                <div class="ntf-status" id="ntf-push-status"></div>
+            </details>
+        </div>
+    </div>
 </div>
 
 <!-- ============ Invoice Modal ============ -->
@@ -2586,10 +2575,32 @@ function updateNavCounts() {
 
 function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
 
+// ---- حسابي: الاسم + نافذة الإشعارات ----
+const ACC_NAME_KEY = 'studypro_admin_name';
+function accName() { try { return localStorage.getItem(ACC_NAME_KEY) || 'زياد'; } catch (e) { return 'زياد'; } }
+function accRenderName() {
+    const n = accName(), el = document.getElementById('acc-name'), av = document.getElementById('acc-avatar');
+    if (el) el.textContent = n;
+    if (av) av.textContent = (n.trim().charAt(0) || 'ز').toUpperCase();
+}
+function accEditName() {
+    const v = prompt('اكتب اسمك اللي يظهر في حسابي:', accName());
+    if (v === null) return;
+    const n = v.trim().slice(0, 30); if (!n) return;
+    try { localStorage.setItem(ACC_NAME_KEY, n); } catch (e) {}
+    accRenderName();
+}
+function openNtfModal() {
+    document.getElementById('ntf-modal').classList.add('active');
+    try { refreshNotifications(); } catch (e) { console.warn(e); }
+}
+accRenderName();
+
+
 // =============================================================
 // حسابي: مجموعة الصفحات + مسار التنقل + عدّادات الكروت
 // =============================================================
-const ACCOUNT_PAGES = ['account', 'students', 'referrals', 'coins', 'subjects', 'wheel', 'ratings', 'notifications', 'trash'];
+const ACCOUNT_PAGES = ['account', 'students', 'referrals', 'coins', 'wheel', 'ratings', 'trash'];
 function accGo(page) { const el = document.querySelector('.nav-item[data-page="' + page + '"]'); if (el) el.click(); }
 function adminGroupState(page) {
     const inGrp = ACCOUNT_PAGES.indexOf(page) !== -1;
