@@ -1,7 +1,7 @@
 /* StudyPro service worker — يخلّي الموقع قابل للتثبيت كتطبيق ويفتح حتى لو النت ضعيف.
    مش بنخزّن أي طلبات Firebase/API، بس صفحة التطبيق نفسها والأيقونات. */
 /* رقم إصدار التطبيق: غيّره هنا بس (مثلاً 1.1.0 → 1.2.0) وكل الطلاب هيظهرلهم مربع "تحديث الآن" إجباري. */
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const CACHE = 'studypro-shell-v' + APP_VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
