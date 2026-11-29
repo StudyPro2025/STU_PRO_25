@@ -1533,6 +1533,18 @@ body.sb-open{ overflow:hidden; }
                         <tfoot><tr><td colspan="3" style="font-weight:700;color:var(--ink-700)">مجموع الأوزان: <span id="wheel-w2-total">0</span></td></tr></tfoot>
                     </table>
                 </div></div>
+                <h3 style="margin:26px 0 10px;">🎬 فيديو المكافأة <small style="font-weight:600;color:var(--ink-500)">(بيظهر للطالب تحت العجلة وهي مقفولة، ومرة كل فترة)</small></h3>
+                <div class="table-card" style="padding:16px;">
+                    <label style="display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:12px;"><input type="checkbox" id="ad-enabled" style="width:18px;height:18px;"> تفعيل فيديو المكافأة</label>
+                    <label style="font-weight:700;display:block;margin-bottom:6px;">لينك الفيديو <small style="font-weight:600;color:var(--ink-500)">(يوتيوب أو لينك مباشر mp4)</small></label>
+                    <input type="text" id="ad-url" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;background:var(--surface);color:var(--ink-900);margin-bottom:12px;">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:140px;"><label style="font-weight:700;display:block;margin-bottom:6px;">مدة المشاهدة (ثانية)</label><input type="number" id="ad-seconds" min="5" value="20" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;background:var(--surface);color:var(--ink-900);"></div>
+                        <div style="flex:1;min-width:140px;"><label style="font-weight:700;display:block;margin-bottom:6px;">عدد العملات (حد أقصى 100)</label><input type="number" id="ad-coins" min="1" max="100" value="10" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;background:var(--surface);color:var(--ink-900);"></div>
+                        <div style="flex:1;min-width:140px;"><label style="font-weight:700;display:block;margin-bottom:6px;">يتكرر كل (ساعة)</label><input type="number" id="ad-cd" min="1" value="48" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:inherit;background:var(--surface);color:var(--ink-900);"></div>
+                    </div>
+                    <div style="margin-top:14px;"><button class="btn btn-primary" type="button" id="ad-save-btn" onclick="saveAdCfg()">💾 حفظ إعدادات الفيديو</button></div>
+                </div>
                 <p style="margin-top:16px;font-size:12.5px;color:var(--ink-500);line-height:1.9;">
                     💡 الأوزان بتتحفظ في <code>appConfig/wheel</code> وبتتطبق على الطالب في أول مرة يفتح فيها العجلة بعد الحفظ.<br>
                     لو الحفظ طلّع خطأ صلاحيات، ضيف في قواعد Firestore: <code dir="ltr">match /appConfig/{id} { allow read: if true; allow write: if request.auth != null; }</code> (خلّي شرط الكتابة زي اللي عندك على <code>rewards</code>).
@@ -4390,7 +4402,7 @@ const FV = firebase.firestore.FieldValue;
 const TRIG = { visit: 'عند زيارة الرابط', register: 'عند التسجيل', order: 'عند أول طلب' };
 const VST = { visited: 'زار الرابط', registered: 'سجل حساب', rewarded: 'مكافأة ممنوحة', duplicate: 'مكررة', cancelled: 'مرفوضة' };
 const RST = { available: 'متاح', used: 'مستخدم', expired: 'منتهي', cancelled: 'ملغي' };
-const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', app_install: 'مكافأة تنزيل التطبيق', wheel: 'عجلة الحظ', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
+const TXT = { referral: 'دعوة ناجحة', redeem: 'استبدال', manual: 'تعديل يدوي', app_install: 'مكافأة تنزيل التطبيق', wheel: 'عجلة الحظ', ad: 'فيديو مكافأة', reversal: 'إلغاء مكافأة', refund: 'استرجاع' };
 const fdate = d => d ? new Date(d).toLocaleDateString('ar-EG') : '—';
 const sName = code => { const s = students.find(x => x.refCode === code); return s ? s.name : code; };
 
@@ -4993,6 +5005,32 @@ async function loadWheelCfg() {
     }));
     wheelCfg = cfg;
     renderWheelCfg();
+    loadAdCfg();
+}
+async function loadAdCfg() {
+    try {
+        const d = await db.collection('appConfig').doc('ad').get();
+        const c = d.exists ? (d.data() || {}) : {};
+        document.getElementById('ad-enabled').checked = !!c.enabled;
+        document.getElementById('ad-url').value = c.url || '';
+        document.getElementById('ad-seconds').value = c.seconds || 20;
+        document.getElementById('ad-coins').value = c.coins || 10;
+        document.getElementById('ad-cd').value = c.cooldownHours || 48;
+    } catch (e) { console.error(e); }
+}
+async function saveAdCfg() {
+    const url = document.getElementById('ad-url').value.trim();
+    const enabled = document.getElementById('ad-enabled').checked;
+    const seconds = Math.max(5, parseInt(document.getElementById('ad-seconds').value) || 20);
+    const coins = Math.min(100, Math.max(1, parseInt(document.getElementById('ad-coins').value) || 10));
+    const cooldownHours = Math.max(1, parseInt(document.getElementById('ad-cd').value) || 48);
+    if (enabled && !/^https?:\/\//i.test(url)) { showToast('اكتب لينك الفيديو (يبدأ بـ https://)', 'error'); return; }
+    const btn = document.getElementById('ad-save-btn'); if (btn) btn.disabled = true;
+    try {
+        await db.collection('appConfig').doc('ad').set({ enabled, url, seconds, coins, cooldownHours, updated: new Date().toISOString() });
+        showToast('تم حفظ إعدادات الفيديو', 'success');
+    } catch (e) { console.error(e); showToast('فشل الحفظ — راجع قواعد appConfig في Firestore', 'error'); }
+    finally { if (btn) btn.disabled = false; }
 }
 function renderWheelCfg() {
     if (!wheelCfg) wheelCfg = wheelDefaultsCfg();
