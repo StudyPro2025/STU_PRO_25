@@ -1571,6 +1571,9 @@ body.sb-collapsed .nav-sub{ margin-right:0; }
                         <h1>المواد</h1>
                         <p>المواد بترتيبها زي ما هتظهر للطالب في قايمة "المادة" وهو بيسجّل طلب. اللي حالتها "بنعمل المادة دي" بس هي اللي بتظهر للطالب.</p>
                     </div>
+                    <div class="page-header-actions">
+                        <button class="btn btn-danger-ghost" type="button" onclick="deleteAllSubjects()">🗑️ مسح كل المواد</button>
+                    </div>
                 </div>
                 <div class="table-card" style="padding:16px;margin-bottom:16px;">
                     <label style="font-weight:800;display:block;margin-bottom:8px;">➕ إضافة مواد <small style="font-weight:600;color:var(--ink-500)">(اكتب كل مادة في سطر، وهتتضاف بالترتيب)</small></label>
@@ -2530,6 +2533,7 @@ document.querySelectorAll('.nav-item').forEach(item => {
         if (page === 'referrals') refreshReferrals();
         if (page === 'coins') refreshCoins();
         if (page === 'wheel') loadWheelCfg();
+        if (page === 'subjects') refreshSubjects();
         if (page === 'trash') refreshTrash();
         if (page === 'notifications') refreshNotifications();
         if (page === 'account') accLoadGate();
@@ -5431,6 +5435,18 @@ async function deleteSubject(id) {
     const x = subjects.find(s => s.id === id); if (!x) return;
     if (!confirm('تحذف مادة "' + (x.name || '') + '"؟ (الطلبات القديمة هتفضل محتفظة باسمها)')) return;
     try { await db.collection('subjects').doc(id).delete(); showToast('تم الحذف', 'success'); } catch (e) { showToast('تعذر الحذف', 'error'); }
+}
+async function deleteAllSubjects() {
+    if (!subjects.length) { showToast('مفيش مواد تتمسح', 'error'); return; }
+    if (!confirm('تمسح كل المواد (' + subjects.length + ' مادة)؟ مش هتقدر ترجعها. (الطلبات القديمة هتفضل محتفظة بأسماء موادها)')) return;
+    try {
+        for (let i = 0; i < subjects.length; i += 400) {
+            const batch = db.batch();
+            subjects.slice(i, i + 400).forEach(x => batch.delete(db.collection('subjects').doc(x.id)));
+            await batch.commit();
+        }
+        showToast('تم مسح كل المواد', 'success');
+    } catch (e) { console.error(e); showToast('تعذر المسح', 'error'); }
 }
 </script>
 
